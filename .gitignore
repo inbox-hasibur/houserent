@@ -1,0 +1,19 @@
+# User-uploaded To-Let signboard photos (keep folder tracked)
+assets/uploads/*
+!assets/uploads/.gitkeep
+
+# Local environment & database overrides
+.env
+core/local_config.php
+
+# OS generated files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor & IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

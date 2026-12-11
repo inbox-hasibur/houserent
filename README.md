@@ -1,0 +1,82 @@
+# HouseRent (`houserent.app`)
+
+> **Digitizing the offline 70%+ To-Let signboard market through crowdsourced signboard photography, smart OCR auto-fill, and a clean map-free cascading search.**
+
+---
+
+## The Problem
+
+In major South Asian cities (such as Dhaka), **over 70% of affordable rentals never appear on online portals**—they are advertised only via paper or metal **"To-Let" signboards** taped to gates, walls, and utility poles. House hunters waste days walking neighborhood lanes, while online platforms recycle outdated broker listings.
+
+## Key Features & Wow Factors
+
+- **Crowdsourced To-Let Signboards + OCR Auto-Fill:** Snap a photo of any street To-Let signboard; optical character recognition (`core/ocr.php`) extracts phone numbers, rent amounts, and key notes to pre-fill the listing form.
+- **Auto-Merge & Auto-Restore:** Duplicate signboard uploads for the same phone number and location merge cleanly, and historical vacancies automatically **auto-restore** to active status if a new signboard sighting is reported.
+- **Grayed-Out Historical Vacancy Archive:** Rented-out listings stay visible in a **grayed-out archive** so renters can gauge realistic neighborhood rents and track buildings that frequently open up.
+- **Room & Godown ("Gudam") Sublets:** Dedicated support not only for full flats, but also single rooms, mess seats, and storage/godown ("Gudam") sublets.
+- **Co-Tenant Team-Up:** Renters looking to split a larger apartment or share rent can team up directly on a listing.
+- **Contributor Points Wallet:** Community scouts earn points for verified signboard uploads and status updates, redeemable via a transparent points wallet (`wallet.php`).
+- **Map-Free Cascading Location Search:** Inspired by Idealista's crisp hierarchy—fast, zero-lag cascading filters (**Division / City → Area → Sub-Area / Road**) without heavy map API fees.
+
+## Tech Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **Frontend** | HTML5, CSS3, Vanilla JavaScript (Fetch API) |
+| **Backend** | PHP 8+ (PDO prepared statements, procedural/clean flat files) |
+| **Database** | MySQL / MariaDB |
+| **OCR Engine** | Tesseract OCR / OCR API integration (`core/ocr.php`) |
+
+## Project Structure
+
+```text
+houserent/
+├── .gitignore
+├── AGENTS.md
+├── README.md
+├── index.php              # Home & map-free cascading search + active/archived listings
+├── details.php            # Signboard details, archive history & co-tenant team-up
+├── post_tolet.php         # Upload To-Let signboard photo with OCR auto-fill
+├── login.php              # User authentication
+├── register.php           # New hunter / scout registration
+├── logout.php             # Session termination
+├── wallet.php             # Contributor points balance & payout requests
+├── admin/
+│   ├── index.php          # Moderation queue, signboard approval & payout reviews
+│   └── locations.php      # Manage cascading Cities, Areas & Sub-Areas
+├── core/
+│   ├── db.php             # PDO MySQL database connection
+│   ├── functions.php      # Shared helpers, escaping, auth & point utilities
+│   ├── ocr.php            # OCR extraction & phone/rent parser
+│   ├── ajax.php           # JSON endpoints for cascading dropdowns & live actions
+│   └── database.sql       # MySQL schema & seed locations
+├── assets/
+│   ├── style.css          # Theme tokens, reset & Idealista-inspired responsive UI
+│   ├── script.js          # Cascading location selects, OCR preview & UI helpers
+│   └── uploads/
+│       └── .gitkeep       # Stores uploaded To-Let signboard photos
+└── docs/
+    ├── about_project.md   # Architecture, database overview & UI philosophy
+    ├── srs.md             # Full Software Requirements Specification
+    └── backlog.md         # 14-week Sprint 1–7 checklist & icebox
+```
+
+## Local Setup (XAMPP / Laragon)
+
+1. **Clone into web root:**
+   - **XAMPP:** Place inside `C:\xampp\htdocs\houserent`
+   - **Laragon:** Place inside `C:\laragon\www\houserent`
+2. **Start Apache & MySQL** from the XAMPP or Laragon control panel.
+3. **Create Database:**
+   - Open phpMyAdmin (`http://localhost/phpmyadmin`) and create a database named `houserent`.
+   - Import `core/database.sql` (available in Sprint 2).
+4. **Configure Connection:**
+   - Copy or create `core/local_config.php` (git-ignored) with your local DB credentials if different from `root` / empty password.
+5. **Run in Browser:**
+   - Visit `http://localhost/houserent/` (or `http://houserent.test` on Laragon).
+
+## Documentation
+
+- [Project Overview & Architecture](docs/about_project.md)
+- [Software Requirements Specification (SRS)](docs/srs.md)
+- [Sprint Backlog & Icebox](docs/backlog.md)

@@ -1,0 +1,15 @@
+-- ============================================================================
+-- HouseRent (houserent.app) — MySQL Database Schema & Seed Data
+-- ============================================================================
+-- Status: Sprint 1 Placeholder
+-- Planned Implementation: Sprint 2
+--
+-- Planned Core Tables:
+--   1. users              (House Hunters, Contributors/Scouts, Admins, points_balance)
+--   2. locations          (Self-referencing or level-based City -> Area -> Sub-Area)
+--   3. listings           (To-Let signboard records: Flat, Room, Godown/Gudam Sublet,
+--                          status: active | archived | pending | rejected, auto-restore tracking)
+--   4. listing_sightings  (Crowdsourced duplicate signboard sightings & OCR raw text)
+--   5. team_ups           (Co-Tenant Team-Up posts linked to listings)
+--   6. point_transactions (Contributor Wallet earnings & payout redemption requests)
+-- ============================================================================
