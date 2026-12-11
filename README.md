@@ -35,6 +35,7 @@ houserent/
 ├── AGENTS.md
 ├── CHANGELOG.md
 ├── README.md
+├── dev.bat
 ├── run.ps1
 ├── index.php              # Home & map-free cascading search + active/archived listings
 ├── details.php            # Signboard details, archive history & co-tenant team-up
@@ -66,7 +67,7 @@ houserent/
 ## Local Setup (XAMPP / Laragon)
 
 1. **Quick Run on Windows (XAMPP):**
-   - Run `.\run.ps1` from the project root. It links `C:\xampp\htdocs\houserent`, starts XAMPP Apache & MySQL if needed, and opens `http://localhost/houserent/`.
+   - Run `.\dev` in PowerShell (or `dev` in CMD) from the project root. It links `C:\xampp\htdocs\houserent`, starts XAMPP Apache & MySQL if needed, and opens `http://localhost/houserent/`.
 2. **Manual Setup (XAMPP / Laragon):**
    - **XAMPP:** Place or link inside `C:\xampp\htdocs\houserent`
    - **Laragon:** Place inside `C:\laragon\www\houserent`

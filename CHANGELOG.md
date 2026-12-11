@@ -5,6 +5,7 @@ All notable project changes for **HouseRent (`houserent.app`)** are tracked here
 ## Unreleased
 
 ### Added
+- `dev.bat` one-step launcher (`.\dev` in PowerShell or `dev` in CMD) that bypasses Windows Restricted execution policy and invokes `run.ps1`.
 - `run.ps1` local runner script with `try/catch` error handling to link `C:\xampp\htdocs\houserent`, start XAMPP Apache/MySQL, and open `http://localhost/houserent/`.
 - `CHANGELOG.md` to track changes across sprints.
 

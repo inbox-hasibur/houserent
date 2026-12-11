@@ -82,6 +82,7 @@ houserent/
 ├── AGENTS.md
 ├── CHANGELOG.md
 ├── README.md
+├── dev.bat
 ├── run.ps1
 ├── index.php
 ├── details.php
