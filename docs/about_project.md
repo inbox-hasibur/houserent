@@ -81,8 +81,6 @@ houserent/
 ├── .gitignore
 ├── AGENTS.md
 ├── README.md
-├── dev.bat
-├── run.ps1
 ├── start
 ├── index.php
 ├── details.php

@@ -34,9 +34,7 @@ houserent/
 ├── .gitignore
 ├── AGENTS.md
 ├── README.md
-├── dev.bat
-├── run.ps1
-├── start
+├── start                  # One-command local dev launcher (`php start`)
 ├── index.php              # Home & map-free cascading search + active/archived listings
 ├── details.php            # Signboard details, archive history & co-tenant team-up
 ├── post_tolet.php         # Upload To-Let signboard photo with OCR auto-fill
@@ -69,7 +67,6 @@ houserent/
 
 1. **One-Command Run (`php start`):**
    - Run `php start` from the project root. It links `C:\xampp\htdocs\houserent`, starts XAMPP Apache & MySQL if needed, and opens `http://localhost/houserent/` (or falls back to PHP's built-in server if XAMPP isn't installed).
-   - Alternative Windows wrappers: `.\dev` (PowerShell) or `dev` (CMD).
 2. **Manual Setup (XAMPP / Laragon):**
    - **XAMPP:** Place or link inside `C:\xampp\htdocs\houserent`
    - **Laragon:** Place inside `C:\laragon\www\houserent`

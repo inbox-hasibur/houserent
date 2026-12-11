@@ -6,9 +6,10 @@ All notable project changes for **HouseRent (`houserent.app`)** are tracked here
 
 ### Added
 - `start` CLI script so running `php start` links XAMPP `htdocs`, starts Apache & MySQL, opens `http://localhost/houserent/`, or falls back to PHP's built-in server (`try/catch` guarded).
-- `dev.bat` one-step launcher (`.\dev` in PowerShell or `dev` in CMD) that bypasses Windows Restricted execution policy and invokes `run.ps1`.
-- `run.ps1` local runner script with `try/catch` error handling to link `C:\xampp\htdocs\houserent`, start XAMPP Apache/MySQL, and open `http://localhost/houserent/`.
 - `docs/ChangeLog.md` to track changes across sprints.
+
+### Removed
+- `dev.bat` and `run.ps1` to keep only the single `start` file in the project root.
 
 ### Updated
 - `docs/backlog.md` and `docs/about_project.md` with the 4-level cascading location hierarchy (`Country -> Division -> City -> Area`), updated Sprint 1–7 checklist, and normalized table overview.
