@@ -2,19 +2,31 @@
 /**
  * HouseRent — User Logout Handler
  *
- * Purpose:
- *   Clears the active PHP session and redirects the user back to index.php.
- *
- * Planned Business Logic: Sprint 2
+ * Clears session data and cookie safely, then redirects back to index.php.
  */
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
+require_once __DIR__ . '/core/functions.php';
+
+$_SESSION = [];
+
+if (ini_get('session.use_cookies')) {
+    $params = session_get_cookie_params();
+    setcookie(
+        session_name(),
+        '',
+        time() - 42000,
+        $params['path'],
+        $params['domain'],
+        (bool) $params['secure'],
+        (bool) $params['httponly']
+    );
 }
 
-// Placeholder: clear session data and redirect to home page.
-$_SESSION = [];
 session_destroy();
+
+session_start();
+session_regenerate_id(true);
+flash_set('info', 'You have been signed out.');
 
 header('Location: index.php');
 exit;

@@ -25,10 +25,10 @@
 - [ ] Design ER Diagram (ERD) and Data Flow Diagram (DFD) for practicum documentation.
 
 ### Sprint 2 — Database Schema & Authentication Foundation (Weeks 3–4)
-- [ ] Write `core/database.sql` with all normalized MySQL tables (`users`, `locations`, `listings`, `listing_images`, `team_ups`, `team_up_requests`, `status_reports`, `point_transactions`, `payout_requests`).
-- [ ] Seed `core/database.sql` with Bangladesh locations (`Bangladesh → Dhaka → Dhaka City → Uttara, Mirpur, Dhanmondi, Mohammadpur, Badda, Aftab Nagar, Banani`) plus 1 sample global country (`Spain → Catalonia → Barcelona`) to prove global expandability.
-- [ ] Implement `core/db.php` (PDO connection with prepared statements) and `core/functions.php` (session helpers, auth/RBAC guards, shared header & footer UI).
-- [ ] Build `register.php`, `login.php`, and `logout.php` using `password_hash()` / `password_verify()` and role assignment (`user`, `contributor`, `admin`).
+- [x] Write `core/database.sql` with all normalized MySQL tables (`users`, `locations`, `listings`, `listing_images`, `team_ups`, `team_up_requests`, `status_reports`, `point_transactions`, `payout_requests`).
+- [x] Seed `core/database.sql` with Bangladesh locations (`Bangladesh → Dhaka → Dhaka City → Uttara, Mirpur, Dhanmondi, Mohammadpur, Badda, Aftab Nagar, Banani`) plus 1 sample global country (`Spain → Catalonia → Barcelona`) to prove global expandability.
+- [x] Implement `core/db.php` (PDO connection with prepared statements) and `core/functions.php` (session helpers, auth/RBAC guards, shared header & footer UI).
+- [x] Build `register.php`, `login.php`, and `logout.php` using `password_hash()` / `password_verify()` and role assignment (`user`, `contributor`, `admin`).
 
 ### Sprint 3 — Idealista-Style Browsing, Cascading Filters & Listing Details (Weeks 5–6)
 - [ ] Build responsive two-column UI in `assets/style.css` (left filter sidebar + right horizontal property cards + clean mobile layout).

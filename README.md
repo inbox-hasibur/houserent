@@ -73,7 +73,7 @@ houserent/
    - Start Apache & MySQL from the control panel.
 3. **Create Database:**
    - Open phpMyAdmin (`http://localhost/phpmyadmin`) and create a database named `houserent`.
-   - Import `core/database.sql` (available in Sprint 2).
+   - Import `core/database.sql` into the `houserent` database.
 4. **Configure Connection:**
    - Copy or create `core/local_config.php` (git-ignored) with your local DB credentials if different from `root` / empty password.
 5. **Run in Browser:**
