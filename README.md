@@ -33,7 +33,9 @@ In major South Asian cities (such as Dhaka), **over 70% of affordable rentals ne
 houserent/
 ├── .gitignore
 ├── AGENTS.md
+├── CHANGELOG.md
 ├── README.md
+├── run.ps1
 ├── index.php              # Home & map-free cascading search + active/archived listings
 ├── details.php            # Signboard details, archive history & co-tenant team-up
 ├── post_tolet.php         # Upload To-Let signboard photo with OCR auto-fill
@@ -63,10 +65,12 @@ houserent/
 
 ## Local Setup (XAMPP / Laragon)
 
-1. **Clone into web root:**
-   - **XAMPP:** Place inside `C:\xampp\htdocs\houserent`
+1. **Quick Run on Windows (XAMPP):**
+   - Run `.\run.ps1` from the project root. It links `C:\xampp\htdocs\houserent`, starts XAMPP Apache & MySQL if needed, and opens `http://localhost/houserent/`.
+2. **Manual Setup (XAMPP / Laragon):**
+   - **XAMPP:** Place or link inside `C:\xampp\htdocs\houserent`
    - **Laragon:** Place inside `C:\laragon\www\houserent`
-2. **Start Apache & MySQL** from the XAMPP or Laragon control panel.
+   - Start Apache & MySQL from the control panel.
 3. **Create Database:**
    - Open phpMyAdmin (`http://localhost/phpmyadmin`) and create a database named `houserent`.
    - Import `core/database.sql` (available in Sprint 2).
@@ -80,3 +84,4 @@ houserent/
 - [Project Overview & Architecture](docs/about_project.md)
 - [Software Requirements Specification (SRS)](docs/srs.md)
 - [Sprint Backlog & Icebox](docs/backlog.md)
+- [Changelog](CHANGELOG.md)

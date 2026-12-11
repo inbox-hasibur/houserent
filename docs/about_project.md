@@ -1,115 +1,88 @@
-# About the Project — HouseRent (`houserent.app`)
+# 🏠 HouseRent (`houserent.app`) — Project Overview, Tech Stack & Architecture
 
-## 1. Project Overview
+## 1. Problem Statement & Core Idea
+Finding a home, office, sublet, or storage space in Bangladesh is exhausting and inefficient. Although several property portals exist, **over 70% of real rental vacancies never appear online** because traditional landlords are often unfamiliar with digital platforms and simply hang physical **"To-Let"** signboards outside their gates.
 
-In cities across Bangladesh and South Asia, **more than 70% of affordable rental properties never get listed online**. Landlords and caretakers simply paste a paper **To-Let signboard** on the building gate, boundary wall, or nearby electric pole. As a result:
+House hunters end up walking under harsh weather for days, circling the same lanes to collect gate phone numbers, calling already-rented flats, or paying expensive broker ("media") fees.
 
-- **House Hunters** spend days walking street by street under heat or rain just to collect phone numbers.
-- **Online Portals** mostly feature high-budget broker flats and recycled stale listings.
-- **Neighborhood Market Transparency** is lost the moment a paper signboard is torn down.
+**HouseRent** solves this practical gap through a simple, community-powered rental directory (starting in Bangladesh and architected to expand to any country):
 
-**HouseRent (`houserent.app`)** solves this offline gap with a **crowdsourced To-Let signboard directory**. Everyday commuters and scouts snap photos of street To-Let boards, our OCR parser extracts phone numbers and rent clues, and house hunters browse verified listings—plus a **grayed-out historical vacancy archive**—through a fast, map-free cascading location search.
-
----
-
-## 2. Core Wow Factors
-
-1. **Crowdsourced Street Signboards + OCR Auto-Fill:** Photograph any paper/metal To-Let board; `core/ocr.php` extracts phone numbers and monthly rent to pre-fill the upload form in seconds.
-2. **Smart Auto-Merge & Auto-Restore:** Uploading a board that matches an existing landlord phone + location merges cleanly as a fresh sighting. If that property was previously marked rented in the archive, the new sighting **auto-restores** it to active status.
-3. **Grayed-Out Historical Vacancy Archive:** Rented properties are never deleted—they remain visible in a dimmed/grayed-out archive state so renters can check realistic historical rents and discover buildings that turn over frequently.
-4. **Room & Godown ("Gudam") Sublets:** Beyond full family or bachelor flats, HouseRent explicitly categorizes single-room sublets, mess seats, and commercial/storage **Godown ("Gudam") sublets**.
-5. **Co-Tenant Team-Up:** Renters who want to share a larger 3-bed flat can post or join a **Co-Tenant Team-Up** directly on a listing's details page.
-6. **Contributor Points Wallet:** Community scouts earn verifiable points for valid signboard uploads and accurate status updates, tracked inside `wallet.php` with admin-reviewed payout requests.
+1. **Crowdsourced Physical "To-Let" Capture:** Anyone walking past a To-Let signboard (tenants, students, passersby, or local media/scouts) snaps a photo of the signboard (plus optional building/room photos) and posts it by location.
+2. **Grayed-Out Historical Archive (Never Delete):** When a caller discovers a flat was already rented, they mark it as **Rented**. Instead of deleting it, the listing turns **Grayed Out** with a timestamp (e.g., *"Marked rented 4 months ago"*). If active listings are scarce in an area, users can toggle grayed-out records to predict upcoming vacancies and call landlords proactively.
+3. **Smart Auto-Restore & OCR Phone Merge:** When a new To-Let photo is uploaded, OCR extracts the landlord's phone number. If that phone number already exists in the area as a grayed-out post, HouseRent merges the new photos and automatically restores the listing to **Active** (users can also report when a previously grayed-out unit becomes vacant again).
+4. **Sublet & Godown ("Gudam") Sublet Support:** Unlike standard property sites that ignore sublets, HouseRent supports **Room Sublets**, **Seat/Bachelor Sublets**, **Office Sublets**, and **Warehouse / Godown (Gudam) Sublets** for small businesses and e-commerce sellers.
+5. **Co-Tenant "Team-Up" System:** If a house hunter finds an ideal 2- or 3-room flat/office that is too large or costly alone, they can start or join a **Team-Up** directly on the listing page (e.g., *"2 people splitting a 2-room flat"*) and share the rent together.
+6. **Contributor Points & Reward Wallet:** Scouts and contributors earn points for uploading verified signboard photos, extra interior pictures, and status updates—redeemable for a percentage cash reward via MFS (bKash/Nagad).
 
 ---
 
-## 3. Idealista-Inspired Map-Free UI Philosophy
-
-Heavy interactive maps (Google Maps / Mapbox) are slow on budget mobile data, require paid API keys, and often suffer from inaccurate geocoding in dense alleyways (*goli*).
-
-Inspired by **Idealista's clean hierarchical navigation**, HouseRent uses a **Map-Free Cascading Location Search**:
-
-- **Level 1:** City / Division (e.g., *Dhaka*)
-- **Level 2:** Area / Thana (e.g., *Mirpur*, *Dhanmondi*, *Mohammadpur*)
-- **Level 3:** Sub-Area / Road / Block (e.g., *Mirpur 10*, *Road 9/A*, *Block C*)
-
-This delivers sub-second filtering via lightweight `core/ajax.php` JSON queries, zero map API cost, and familiar local neighborhood naming.
+## 2. UI/UX Design Philosophy (Idealista-Inspired, Zero Complex Maps)
+Inspired by **Idealista's** clean two-column layout while keeping the implementation simple and fast:
+- **Left Filter Panel:** Replaces complex GIS maps with clean cascading location dropdowns (`Country → Division/State → City/District → Area/Thana`), plus filters for **Property Type** (Flat/Home, Bachelor, Office, Room Sublet, Godown/Warehouse Sublet), **Min–Max Rent**, **Bedrooms**, and a toggle **"Show Grayed-Out / Past Listings"**.
+- **Right Listing Feed:** Clean horizontal property cards showing signboard/building thumbnails, rent, room specs, status badge (`Active` or `Rented X months ago`), **"View Phone"**, **"Mark Rented"**, and **"Team-Up"** indicators.
 
 ---
 
-## 4. Tech Stack
-
-- **Frontend:** Semantic HTML5, CSS3 (custom properties/tokens, responsive Flexbox/Grid), Vanilla JavaScript (`fetch()` API).
-- **Backend:** PHP 8+ in a flat, intern-friendly procedural layout (`PDO` with strict prepared statements, `htmlspecialchars()` output escaping, session-based auth).
-- **Database:** MySQL / MariaDB (`core/database.sql`).
-- **OCR Integration:** `core/ocr.php` (Tesseract CLI / OCR API hook with regex parsing for Bangladeshi phone numbers and BDT rent values).
-- **Local Dev Environment:** XAMPP or Laragon (zero Node/Composer build steps).
+## 3. Technology Stack
+Designed to be beginner-friendly, zero-build-step, and easy to deploy on standard hosting (XAMPP/Laragon locally, cPanel/LAMP in production):
+- **Frontend:** HTML5, CSS3 (Single clean responsive `assets/style.css`), Vanilla JavaScript (`assets/script.js` using Fetch API for dynamic dropdowns & inline actions).
+- **Backend:** PHP 8.x (Clean procedural/helper-based architecture with **PDO Prepared Statements** for SQL injection protection and **PHP Sessions + `password_hash()`** for authentication).
+- **Database:** MySQL / MariaDB (Normalized relational tables with indexed phone number & location lookups).
+- **Lightweight Signboard OCR:** Simple PHP `cURL` call in `core/ocr.php` connecting to a free-tier OCR/Vision API (e.g., OCR.space or Gemini Vision) with instant manual phone-number entry fallback.
 
 ---
 
-## 5. System Architecture
+## 4. Simple System Architecture
 
 ```text
-+-------------------------------------------------------------------+
-|                        Browser (HTML / CSS / JS)                  |
-|  - Cascading Location Filters & OCR Preview (assets/script.js)    |
-+---------------------------------+---------------------------------+
-                                  | HTTP / Fetch (JSON & FormData)
-                                  v
-+-------------------------------------------------------------------+
-|                    PHP Application Layer (Flat Root)              |
-|  Public Pages: index.php, details.php, post_tolet.php, wallet.php |
-|  Auth Pages:   login.php, register.php, logout.php                |
-|  Admin Pages:  admin/index.php, admin/locations.php               |
-+---------------+-----------------+-----------------+---------------+
-                |                 |                 |
-                v                 v                 v
-+-------------------+   +-------------------+   +-------------------+
-|   core/ajax.php   |   |   core/ocr.php    |   | core/functions.php|
-|  Cascading JSON   |   | Signboard Text &  |   | Auth, Escaping &  |
-|  & Quick Actions  |   | Phone/Rent Parser |   | Points Utilities  |
-+---------+---------+   +---------+---------+   +---------+---------+
-          |                       |                       |
-          +-----------------------+-----------------------+
-                                  | PDO Prepared Statements
-                                  v
-+-------------------------------------------------------------------+
-|                     MySQL Database (core/db.php)                  |
-|  users | locations | listings | listing_sightings |               |
-|  team_ups | point_transactions                                    |
-+-------------------------------------------------------------------+
+[ Browser: HTML + CSS + Vanilla JS ]
+        │
+        ├── Page Requests ───────▶ Root PHP Pages (index.php, details.php, post_tolet.php, wallet.php, admin/)
+        │                                     │
+        └── Dynamic Actions ─────▶ core/ajax.php (Cascading locations, Mark Rented, Restore, Team-Up)
+                                              │
+                                              ▼
+                       core/functions.php + core/ocr.php (Auth, Upload, OCR, Merge, Points)
+                                              │
+                                              ▼
+                                 core/db.php (MySQL PDO Connection)
+                                              │
+                                              ▼
+                                      [ MySQL Database ]
 ```
 
 ---
 
-## 6. Core MySQL Table Overview
+## 5. Core MySQL Table Overview
 
 | Table | Responsibility |
 | :--- | :--- |
-| `users` | Stores House Hunters, Contributors/Scouts, and Admins along with `role` and cached `points_balance`. |
-| `locations` | Hierarchical map-free geography (`id`, `parent_id`, `level` = city/area/sub_area, `name`). |
-| `listings` | Core To-Let signboard records (`category`: Flat / Room / Godown Sublet, `rent_amount`, `contact_phone`, `status`: active / archived / pending / rejected, `photo_path`, `last_seen_at`). |
-| `listing_sightings` | Logs each crowdsourced photo upload linked to a listing, storing OCR raw text and supporting duplicate merge & auto-restore. |
-| `team_ups` | Co-Tenant Team-Up posts where hunters share budget, seat count, and preferences on a listing. |
-| `point_transactions` | Immutable ledger of contributor point awards (`earned`) and payout requests (`redeem_pending`, `redeem_paid`, `redeem_rejected`). |
+| `users` | Stores `user`, `contributor`, and `admin` accounts, hashed passwords, and points balance. |
+| `locations` | Cascading map-free hierarchy (`Country → Division → City → Area`). |
+| `listings` | Core To-Let records (category incl. Room Sublet & Godown Sublet, rent, phone, `active` / `grayed_out` / `pending` status, `marked_rented_at`). |
+| `listing_images` | Signboard and optional building/room photos attached to each listing (including merged sightings). |
+| `team_ups` & `team_up_requests` | Co-Tenant Team-Up groups, rent-split slots, and join requests on listings. |
+| `status_reports` | User reports for marking listings rented or reporting grayed-out units vacant again. |
+| `point_transactions` & `payout_requests` | Contributor points ledger and MFS (bKash/Nagad) payout requests. |
 
 ---
 
-## 7. Future Scope
-
-- **AI Multi-Website Rental Scraper & Aggregator:** Automated background worker (outside the core MVP) that scrapes public rental portals and Facebook group posts, normalizes addresses into the `locations` hierarchy, deduplicates by phone number against crowdsourced signboards, and surfaces unified search results.
-- **Automated SMS / WhatsApp Expiry Check:** Periodic lightweight ping to verify if an older To-Let signboard is still vacant.
-- **Bengali OCR Language Pack Tuning:** Enhanced `ben+eng` recognition for handwritten Bengali street signboards.
+## 6. Future Scope
+- **AI Multi-Website Rental Scraper & Aggregator:** Scrape external rental websites using AI-based scrapers, deduplicate by phone/location, and merge into HouseRent's unified search index.
+- **WhatsApp / Call-Log Helper & Saved Alerts:** Notify users when a new To-Let signboard is uploaded in their saved area.
+- **Multi-Language Toggle (Bangla / English):** One-click Bangla & English UI switching.
 
 ---
 
-## 8. Exact Repository Folder Tree
+## 7. Exact Repository Folder Tree
 
 ```text
 houserent/
 ├── .gitignore
 ├── AGENTS.md
+├── CHANGELOG.md
 ├── README.md
+├── run.ps1
 ├── index.php
 ├── details.php
 ├── post_tolet.php

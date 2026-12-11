@@ -15,18 +15,23 @@ This repository is an **intern-friendly PHP + MySQL + HTML/CSS/Vanilla JS** web 
 - **File uploads:** Validate MIME type, extension, and file size before saving signboard images to `assets/uploads/`.
 - **Local secrets:** Keep any machine-specific credentials in `core/local_config.php` or `.env` (both ignored by `.gitignore`).
 
-## 3. Git Commit Conventions
+## 3. Git Commit & Push Conventions
 
-- Use **natural 2 to 5 word commit messages** in plain English.
-- **NO prefixes or colons** (do NOT use `feat:`, `fix:`, `chore:`, `docs:`, etc.).
-- Examples:
+- **Always commit and push to GitHub** (`git push`) after completing each development task or feature.
+- Use **natural, human-written 2 to 5 word commit messages** in plain lowercase English that clearly state what was built.
+- **NO AI footprints, prefixes, or colons:** NEVER use `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `style:`, `test:`, `build:`, `ci:`, or any colon `:` in commit messages.
+- Good examples:
+  - `login and registration`
   - `initialize houserent project structure`
   - `add mysql schema and seeds`
   - `implement cascading location search`
+  - `add signboard ocr upload`
 
-## 4. Sprint & Documentation Sync
+## 4. End-of-Task Documentation & Verification Sync
 
-- After completing every sprint task:
-  1. Mark the completed item `[x]` in `docs/backlog.md`.
-  2. Update `docs/about_project.md` (and `README.md` if relevant) whenever files, tables, or setup instructions change.
-- Before committing PHP changes, run `php -l` on modified `.php` files when PHP is available.
+After completing **every** development task (before committing and pushing):
+1. Mark the completed item(s) `[x]` in `docs/backlog.md`.
+2. Add a brief note under `## Unreleased` in `CHANGELOG.md`.
+3. Update `docs/about_project.md` (and `README.md` / `docs/srs.md` if relevant) whenever files, tables, or setup instructions change.
+4. Run `php -l` on all modified `.php` files when PHP is available to verify zero syntax errors.
+5. Commit with a natural 2–5 word message and push to GitHub (`origin main`).
