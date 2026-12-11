@@ -31,7 +31,7 @@ This repository is an **intern-friendly PHP + MySQL + HTML/CSS/Vanilla JS** web 
 
 After completing **every** development task (before committing and pushing):
 1. Mark the completed item(s) `[x]` in `docs/backlog.md`.
-2. Add a brief note under `## Unreleased` in `CHANGELOG.md`.
+2. Add a brief note under `## Unreleased` in `docs/ChangeLog.md`.
 3. Update `docs/about_project.md` (and `README.md` / `docs/srs.md` if relevant) whenever files, tables, or setup instructions change.
 4. Run `php -l` on all modified `.php` files when PHP is available to verify zero syntax errors.
 5. Commit with a natural 2–5 word message and push to GitHub (`origin main`).

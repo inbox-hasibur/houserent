@@ -33,10 +33,10 @@ In major South Asian cities (such as Dhaka), **over 70% of affordable rentals ne
 houserent/
 ├── .gitignore
 ├── AGENTS.md
-├── CHANGELOG.md
 ├── README.md
 ├── dev.bat
 ├── run.ps1
+├── start
 ├── index.php              # Home & map-free cascading search + active/archived listings
 ├── details.php            # Signboard details, archive history & co-tenant team-up
 ├── post_tolet.php         # Upload To-Let signboard photo with OCR auto-fill
@@ -59,6 +59,7 @@ houserent/
 │   └── uploads/
 │       └── .gitkeep       # Stores uploaded To-Let signboard photos
 └── docs/
+    ├── ChangeLog.md       # Project changelog across sprints
     ├── about_project.md   # Architecture, database overview & UI philosophy
     ├── srs.md             # Full Software Requirements Specification
     └── backlog.md         # 14-week Sprint 1–7 checklist & icebox
@@ -66,8 +67,9 @@ houserent/
 
 ## Local Setup (XAMPP / Laragon)
 
-1. **Quick Run on Windows (XAMPP):**
-   - Run `.\dev` in PowerShell (or `dev` in CMD) from the project root. It links `C:\xampp\htdocs\houserent`, starts XAMPP Apache & MySQL if needed, and opens `http://localhost/houserent/`.
+1. **One-Command Run (`php start`):**
+   - Run `php start` from the project root. It links `C:\xampp\htdocs\houserent`, starts XAMPP Apache & MySQL if needed, and opens `http://localhost/houserent/` (or falls back to PHP's built-in server if XAMPP isn't installed).
+   - Alternative Windows wrappers: `.\dev` (PowerShell) or `dev` (CMD).
 2. **Manual Setup (XAMPP / Laragon):**
    - **XAMPP:** Place or link inside `C:\xampp\htdocs\houserent`
    - **Laragon:** Place inside `C:\laragon\www\houserent`
@@ -85,4 +87,4 @@ houserent/
 - [Project Overview & Architecture](docs/about_project.md)
 - [Software Requirements Specification (SRS)](docs/srs.md)
 - [Sprint Backlog & Icebox](docs/backlog.md)
-- [Changelog](CHANGELOG.md)
+- [Changelog](docs/ChangeLog.md)

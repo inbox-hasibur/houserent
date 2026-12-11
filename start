@@ -1,0 +1,129 @@
+#!/usr/bin/env php
+<?php
+/**
+ * HouseRent — One-Command Localhost Launcher (`php start`)
+ *
+ * Usage:
+ *   php start
+ *
+ * Links the repository into C:\xampp\htdocs\houserent, starts XAMPP Apache
+ * and MySQL if needed, and opens http://localhost/houserent/ in the browser.
+ * Falls back to PHP's built-in server if XAMPP is not installed.
+ */
+
+if (PHP_SAPI !== 'cli') {
+    http_response_code(403);
+    exit('Run this script from the terminal: php start');
+}
+
+/**
+ * Checks whether a Windows process executable is currently running.
+ */
+function is_windows_process_running(string $exeName): bool
+{
+    $output = [];
+    @exec('tasklist /FI "IMAGENAME eq ' . $exeName . '" 2>NUL', $output);
+    return stripos(implode("\n", $output), $exeName) !== false;
+}
+
+/**
+ * Starts a detached Windows process without inheriting PHP's stdout pipe.
+ */
+function start_windows_detached(string $filePath, string $arguments = '', string $workingDir = '', bool $hidden = true): void
+{
+    $psEscape = static fn(string $v): string => "'" . str_replace("'", "''", $v) . "'";
+    $parts    = ['Start-Process', '-FilePath', $psEscape($filePath)];
+
+    if ($arguments !== '') {
+        $parts[] = '-ArgumentList';
+        $parts[] = $psEscape($arguments);
+    }
+    if ($workingDir !== '') {
+        $parts[] = '-WorkingDirectory';
+        $parts[] = $psEscape($workingDir);
+    }
+    if ($hidden) {
+        $parts[] = '-WindowStyle';
+        $parts[] = 'Hidden';
+    }
+
+    $cmd  = 'powershell -NoProfile -Command ' . escapeshellarg(implode(' ', $parts));
+    $out  = [];
+    $code = 0;
+    exec($cmd . ' 2>&1', $out, $code);
+    if ($code !== 0) {
+        throw new RuntimeException('Failed to start process: ' . implode(' ', $out));
+    }
+}
+
+try {
+    $projectDir = __DIR__;
+    $isWindows  = DIRECTORY_SEPARATOR === '\\';
+    $xamppDir   = 'C:\\xampp';
+
+    if ($isWindows && is_dir($xamppDir . '\\htdocs')) {
+        $htdocsLink = $xamppDir . '\\htdocs\\houserent';
+        $url        = 'http://localhost/houserent/';
+
+        if (!is_dir($htdocsLink)) {
+            $out  = [];
+            $code = 0;
+            exec('cmd /c mklink /J ' . escapeshellarg($htdocsLink) . ' ' . escapeshellarg($projectDir) . ' 2>&1', $out, $code);
+            if ($code !== 0) {
+                throw new RuntimeException('Could not link htdocs: ' . implode(' ', $out));
+            }
+            echo "Linked $htdocsLink -> $projectDir\n";
+        }
+
+        if (!is_windows_process_running('httpd.exe')) {
+            $httpd = $xamppDir . '\\apache\\bin\\httpd.exe';
+            if (!file_exists($httpd)) {
+                throw new RuntimeException("Apache binary not found at $httpd");
+            }
+            start_windows_detached($httpd, '', $xamppDir, true);
+            sleep(2);
+            if (!is_windows_process_running('httpd.exe')) {
+                throw new RuntimeException('XAMPP Apache failed to start. Check XAMPP Control Panel for port conflicts.');
+            }
+            echo "Started XAMPP Apache.\n";
+        }
+
+        if (!is_windows_process_running('mysqld.exe')) {
+            $mysqld = $xamppDir . '\\mysql\\bin\\mysqld.exe';
+            $myIni  = $xamppDir . '\\mysql\\bin\\my.ini';
+            if (file_exists($mysqld) && file_exists($myIni)) {
+                start_windows_detached($mysqld, '--defaults-file="' . $myIni . '" --standalone', $xamppDir, true);
+                sleep(2);
+                if (is_windows_process_running('mysqld.exe')) {
+                    echo "Started XAMPP MySQL.\n";
+                } else {
+                    echo "Warning: XAMPP MySQL did not start automatically. Start it from XAMPP Control Panel if needed.\n";
+                }
+            }
+        }
+
+        start_windows_detached($url, '', '', false);
+        echo "HouseRent is running at $url\n";
+        exit(0);
+    }
+
+    // Fallback when XAMPP is not installed: PHP built-in web server
+    $fallbackUrl = 'http://localhost:8000/';
+    echo "XAMPP not detected. Starting PHP server at $fallbackUrl (Press Ctrl+C to stop)...\n";
+    if ($isWindows) {
+        start_windows_detached($fallbackUrl, '', '', false);
+    } elseif (PHP_OS_FAMILY === 'Darwin') {
+        @exec('open ' . escapeshellarg($fallbackUrl) . ' >/dev/null 2>&1 &');
+    } else {
+        @exec('xdg-open ' . escapeshellarg($fallbackUrl) . ' >/dev/null 2>&1 &');
+    }
+
+    $exitCode = 0;
+    passthru(escapeshellarg(PHP_BINARY) . ' -S localhost:8000 -t ' . escapeshellarg($projectDir), $exitCode);
+    if ($exitCode !== 0) {
+        throw new RuntimeException("PHP built-in server exited with code $exitCode");
+    }
+} catch (Throwable $e) {
+    fwrite(STDERR, 'Error starting HouseRent: ' . $e->getMessage() . PHP_EOL);
+    exit(1);
+}

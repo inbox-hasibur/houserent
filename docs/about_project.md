@@ -80,10 +80,10 @@ Designed to be beginner-friendly, zero-build-step, and easy to deploy on standar
 houserent/
 ├── .gitignore
 ├── AGENTS.md
-├── CHANGELOG.md
 ├── README.md
 ├── dev.bat
 ├── run.ps1
+├── start
 ├── index.php
 ├── details.php
 ├── post_tolet.php
@@ -106,6 +106,7 @@ houserent/
 │   └── uploads/
 │       └── .gitkeep
 └── docs/
+    ├── ChangeLog.md
     ├── about_project.md
     ├── srs.md
     └── backlog.md
