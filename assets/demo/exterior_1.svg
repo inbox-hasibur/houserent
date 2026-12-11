@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <rect width="640" height="420" fill="#E2E8F0"/>
+  <rect x="120" y="70" width="400" height="310" fill="#FFFFFF" stroke="#94A3B8" stroke-width="3"/>
+  <rect x="160" y="105" width="72" height="58" rx="4" fill="#BAE6FD" stroke="#64748B" stroke-width="2"/>
+  <rect x="284" y="105" width="72" height="58" rx="4" fill="#BAE6FD" stroke="#64748B" stroke-width="2"/>
+  <rect x="408" y="105" width="72" height="58" rx="4" fill="#BAE6FD" stroke="#64748B" stroke-width="2"/>
+  <rect x="160" y="195" width="72" height="58" rx="4" fill="#BAE6FD" stroke="#64748B" stroke-width="2"/>
+  <rect x="284" y="195" width="72" height="58" rx="4" fill="#BAE6FD" stroke="#64748B" stroke-width="2"/>
+  <rect x="408" y="195" width="72" height="58" rx="4" fill="#BAE6FD" stroke="#64748B" stroke-width="2"/>
+  <rect x="276" y="292" width="88" height="88" fill="#0F6CBD" rx="4"/>
+  <text x="320" y="46" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="600" fill="#334155">Building Exterior View</text>
+</svg>

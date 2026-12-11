@@ -3,7 +3,7 @@
  *
  * Handles:
  *   1. Cascading location dropdowns ([data-location-chain]) via core/ajax.php
- *   2. One-click "View Phone / Call" reveal ([data-reveal-phone])
+ *   2. Direct dial tracking ([data-track-phone]) & one-tap copy ([data-copy-phone])
  *   3. Mobile filter drawer toggle ([data-filter-toggle])
  *   4. Details photo gallery thumbnail switcher ([data-gallery-thumb])
  *   5. Live signboard photo preview & OCR auto-fill ([data-signboard-input], [data-ocr-scan-btn])
@@ -12,7 +12,7 @@
 
 document.addEventListener('DOMContentLoaded', () => {
     initCascadingLocations();
-    initPhoneRevealButtons();
+    initPhoneDialAndCopy();
     initMobileFilterToggle();
     initGalleryThumbnails();
     initSignboardUploadAndOcr();
@@ -92,53 +92,65 @@ function resetLocationSelect(selectEl, placeholderText, isDisabled) {
 }
 
 /**
- * Handles one-click "View Phone / Call" buttons and swaps to a clickable tel: link.
+ * Tracks phone_views in background when dialing tel: and copies numbers on tap.
  */
-function initPhoneRevealButtons() {
+function initPhoneDialAndCopy() {
     document.addEventListener('click', async (event) => {
-        const btn = event.target.closest('[data-reveal-phone]');
-        if (!btn || btn.disabled) {
+        const dialLink = event.target.closest('[data-track-phone]');
+        if (dialLink && !dialLink.dataset.tracked) {
+            dialLink.dataset.tracked = '1';
+            const listingId = dialLink.dataset.listingId;
+            const ajaxUrl   = dialLink.dataset.ajaxUrl || 'core/ajax.php';
+            if (listingId) {
+                const params = new URLSearchParams({ action: 'reveal_phone', listing_id: listingId });
+                if (navigator.sendBeacon) {
+                    navigator.sendBeacon(ajaxUrl, params);
+                } else {
+                    fetch(ajaxUrl, {
+                        method: 'POST',
+                        keepalive: true,
+                        headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },
+                        body: params.toString(),
+                    }).catch(() => {});
+                }
+            }
             return;
         }
 
-        const listingId = btn.dataset.listingId;
-        if (!listingId) {
+        const copyBtn = event.target.closest('[data-copy-phone]');
+        if (!copyBtn) {
             return;
         }
 
-        const ajaxUrl      = btn.dataset.ajaxUrl || 'core/ajax.php';
-        const originalText = btn.textContent;
-        btn.disabled       = true;
-        btn.textContent    = 'Loading phone...';
+        const phone = copyBtn.dataset.copyPhone || '';
+        if (!phone) {
+            return;
+        }
 
         try {
-            const body = new URLSearchParams({
-                action: 'reveal_phone',
-                listing_id: listingId,
-            });
-
-            const res = await fetch(ajaxUrl, {
-                method: 'POST',
-                headers: {
-                    Accept: 'application/json',
-                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-                },
-                body: body.toString(),
-            });
-
-            const data = await res.json();
-            if (!res.ok || !data.ok || !data.phone) {
-                throw new Error(data.error || 'Could not reveal phone');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(phone);
+            } else {
+                const temp = document.createElement('textarea');
+                temp.value = phone;
+                temp.style.position = 'fixed';
+                temp.style.opacity = '0';
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand('copy');
+                temp.remove();
             }
 
-            const callLink = document.createElement('a');
-            callLink.href = data.tel || '#';
-            callLink.className = btn.className.replace('btn-primary', 'btn-secondary');
-            callLink.textContent = `Call ${data.phone}`;
-            btn.replaceWith(callLink);
+            const labelEl = copyBtn.querySelector('[data-copy-label]');
+            if (labelEl) {
+                const orig = labelEl.textContent;
+                labelEl.textContent = 'Copied!';
+                window.setTimeout(() => {
+                    labelEl.textContent = orig;
+                }, 1600);
+            }
         } catch (err) {
-            btn.disabled = false;
-            btn.textContent = originalText;
+            // Silently ignore clipboard restrictions
         }
     });
 }
@@ -202,7 +214,8 @@ function initSignboardUploadAndOcr() {
     const statusBox  = document.querySelector('[data-ocr-status]');
     const phoneInput = document.querySelector('[data-ocr-phone]');
     const rentInput  = document.querySelector('[data-ocr-rent]');
-    const catSelect  = document.querySelector('[data-ocr-category]');
+    const catRadios  = document.querySelectorAll('[data-ocr-category]');
+    const catSelect  = document.querySelector('select[data-ocr-category]');
 
     if (!fileInput) {
         return;
@@ -290,8 +303,16 @@ function initSignboardUploadAndOcr() {
             if (data.rent && rentInput && !rentInput.value) {
                 rentInput.value = String(data.rent);
             }
-            if (data.category && catSelect && !catSelect.dataset.userChanged) {
-                catSelect.value = String(data.category);
+            if (data.category) {
+                if (catSelect && !catSelect.dataset.userChanged) {
+                    catSelect.value = String(data.category);
+                } else if (catRadios.length > 0) {
+                    const targetRadio = Array.from(catRadios).find((r) => r.value === String(data.category));
+                    const userPicked  = Array.from(catRadios).some((r) => r.dataset.userChanged === '1');
+                    if (targetRadio && !userPicked) {
+                        targetRadio.checked = true;
+                    }
+                }
             }
 
             const type = data.phone ? 'success' : 'warning';
@@ -309,6 +330,11 @@ function initSignboardUploadAndOcr() {
             catSelect.dataset.userChanged = '1';
         });
     }
+    catRadios.forEach((radio) => {
+        radio.addEventListener('change', () => {
+            radio.dataset.userChanged = '1';
+        });
+    });
 }
 
 /**

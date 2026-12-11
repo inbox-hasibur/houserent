@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <rect width="640" height="420" fill="#F1F5F9"/>
+  <rect x="40" y="34" width="560" height="352" rx="16" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
+  <rect x="64" y="56" width="512" height="68" rx="10" fill="#0F766E"/>
+  <text x="320" y="101" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="31" font-weight="700" fill="#FFFFFF">OFFICE SPACE FOR RENT</text>
+  <text x="320" y="176" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="600" fill="#1E293B">Glass Partition | 2nd Floor | Commercial</text>
+  <text x="320" y="218" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" fill="#475569">Agrabad C/A, Chattogram</text>
+  <rect x="130" y="248" width="380" height="58" rx="10" fill="#F0FDFA" stroke="#99F6E4" stroke-width="2"/>
+  <text x="320" y="285" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#0F766E">Rent: 32,000 BDT / Month</text>
+  <text x="320" y="352" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#0F172A">Call: 01811-778899</text>
+</svg>

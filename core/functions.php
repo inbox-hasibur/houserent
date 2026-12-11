@@ -447,12 +447,28 @@ function save_listing_or_auto_merge(
                 $imgStmt->execute([$listingId, $img['path'], $img['type'], $userId]);
             }
 
+            if ($existing['status'] !== 'pending') {
+                award_points(
+                    $pdo,
+                    $userId,
+                    15,
+                    $wasGrayed ? 'Auto-restored archived To-Let via new signboard sighting' : 'Merged new signboard sighting photo',
+                    $listingId
+                );
+            }
+
             $pdo->commit();
             return [
                 'listing_id' => $listingId,
                 'mode'       => $wasGrayed ? 'restored' : 'merged',
+                'status'     => $wasGrayed ? 'active' : (string) $existing['status'],
             ];
         }
+
+        $roleStmt = $pdo->prepare('SELECT role FROM users WHERE id = ? LIMIT 1');
+        $roleStmt->execute([$userId]);
+        $uploaderRole  = (string) ($roleStmt->fetchColumn() ?: 'user');
+        $initialStatus = ($uploaderRole === 'admin') ? 'active' : 'pending';
 
         $insStmt = $pdo->prepare(
             "INSERT INTO listings (
@@ -460,7 +476,7 @@ function save_listing_or_auto_merge(
                 title, category, monthly_rent, advance_deposit, bedrooms, bathrooms,
                 floor_info, address_line, landlord_phone, normalized_phone,
                 description, status, last_seen_at
-             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NOW())"
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())"
         );
         $insStmt->execute([
             $userId,
@@ -479,6 +495,7 @@ function save_listing_or_auto_merge(
             (string) $data['landlord_phone'],
             $normalizedPhone,
             trim((string) ($data['description'] ?? '')),
+            $initialStatus,
         ]);
 
         $newId   = (int) $pdo->lastInsertId();
@@ -490,10 +507,15 @@ function save_listing_or_auto_merge(
             $imgStmt->execute([$newId, $img['path'], $img['type'], $userId]);
         }
 
+        if ($initialStatus === 'active') {
+            award_listing_approval_points($pdo, $newId);
+        }
+
         $pdo->commit();
         return [
             'listing_id' => $newId,
             'mode'       => 'created',
+            'status'     => $initialStatus,
         ];
     } catch (Throwable $ex) {
         if ($pdo->inTransaction()) {
@@ -501,4 +523,68 @@ function save_listing_or_auto_merge(
         }
         throw $ex;
     }
+}
+
+/**
+ * Credits or debits contributor points and appends an entry in point_transactions.
+ * Must be called within an active transaction when paired with other writes.
+ */
+function award_points(PDO $pdo, int $userId, int $points, string $reason, ?int $listingId = null): void
+{
+    if ($userId <= 0 || $points === 0) {
+        return;
+    }
+
+    $txStmt = $pdo->prepare(
+        'INSERT INTO point_transactions (user_id, listing_id, points, reason) VALUES (?, ?, ?, ?)'
+    );
+    $txStmt->execute([$userId, $listingId, $points, mb_substr($reason, 0, 120)]);
+
+    $userStmt = $pdo->prepare('UPDATE users SET points_balance = GREATEST(0, points_balance + ?) WHERE id = ?');
+    $userStmt->execute([$points, $userId]);
+}
+
+/**
+ * Computes and awards points for an approved To-Let upload (base + bonus photos + details).
+ * Prevents duplicate approval rewards on the same listing.
+ */
+function award_listing_approval_points(PDO $pdo, int $listingId): int
+{
+    $listingStmt = $pdo->prepare(
+        'SELECT id, user_id, advance_deposit, description FROM listings WHERE id = ? LIMIT 1'
+    );
+    $listingStmt->execute([$listingId]);
+    $listing = $listingStmt->fetch();
+    if (!$listing) {
+        return 0;
+    }
+
+    $dupStmt = $pdo->prepare(
+        "SELECT id FROM point_transactions WHERE listing_id = ? AND reason LIKE 'Approved To-Let%' LIMIT 1"
+    );
+    $dupStmt->execute([$listingId]);
+    if ($dupStmt->fetch()) {
+        return 0;
+    }
+
+    $imgStmt = $pdo->prepare('SELECT COUNT(*) FROM listing_images WHERE listing_id = ?');
+    $imgStmt->execute([$listingId]);
+    $imageCount = (int) $imgStmt->fetchColumn();
+
+    $points = 50; // Base reward for verified To-Let signboard photo
+    $parts  = ['Approved To-Let signboard upload'];
+
+    if ($imageCount > 1) {
+        $points += 20;
+        $parts[] = 'extra photos';
+    }
+
+    $hasDetails = ((int) $listing['advance_deposit'] > 0) || (mb_strlen(trim((string) $listing['description'])) >= 20);
+    if ($hasDetails) {
+        $points += 15;
+        $parts[] = 'complete details';
+    }
+
+    award_points($pdo, (int) $listing['user_id'], $points, implode(' + ', $parts), $listingId);
+    return $points;
 }

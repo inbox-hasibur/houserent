@@ -89,6 +89,8 @@ houserent/
 ├── assets/
 │   ├── style.css
 │   ├── script.js
+│   ├── demo/
+│   │   └── *.svg
 │   └── uploads/
 │       └── .gitkeep
 └── docs/

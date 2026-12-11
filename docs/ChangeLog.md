@@ -5,6 +5,12 @@ All notable project changes for **HouseRent (`houserent.app`)** are tracked here
 ## Unreleased
 
 ### Added
+- `assets/demo/*.svg` offline demo signboard, exterior, and interior images linked to seeded listings in `core/database.sql` (plus a pending Sylhet listing, pending vacant-again report, and pending bKash payout for Admin demo).
+- Points Engine helpers (`award_points`, `award_listing_approval_points`) in `core/functions.php` crediting `+50` base + `+20` extra photos + `+15` complete details on approval, `+15` on duplicate merge/restore, and `+10` on verified status reports.
+- `wallet.php` Contributor Points Wallet showing available points, uploaded signboard table, transaction history, and bKash/Nagad MFS payout requests.
+- `admin/index.php` moderation dashboard to approve/reject pending uploads (crediting points), verify/dismiss status reports, inspect multi-photo merges, and mark paid or reject/refund payout requests.
+- `admin/locations.php` dynamic cascading locations CRUD panel (add Country/Division/City/Area, rename inline, and safely delete unused locations).
+- Direct dial phone icon buttons (`tel:`) with background `phone_views` tracking and one-tap Copy buttons on `index.php` and `details.php` (`assets/script.js`).
 - Sprint 5 archive lifecycle endpoints in `core/ajax.php` (`action=mark_rented`, `action=report_vacant`) storing entries in `status_reports` and transitioning active listings to `grayed_out` with `marked_rented_at`.
 - Sprint 5 Co-Tenant Team-Up endpoints in `core/ajax.php` (`action=teamup_create`, `action=teamup_join`, `action=teamup_respond`) with slot counting and organizer acceptance/decline.
 - Interactive archive reporting ("Mark as Rented" and "Report Vacant Again") and full Co-Tenant Team-Up creation/join/accept UI in `details.php` and quick "Mark Rented" card action in `index.php` wired via `assets/script.js`.
@@ -28,9 +34,10 @@ All notable project changes for **HouseRent (`houserent.app`)** are tracked here
 - `dev.bat` and `run.ps1` to keep only the single `start` file in the project root.
 
 ### Updated
-- `assets/style.css` with Microsoft 365 Light Fluent theme, browse/details/upload layout, and Sprint 5 Team-Up request/action button styles.
+- `post_tolet.php` redesigned into a lightweight modern quick-post experience with tap/drop signboard uploader, clickable category pill chips, compact 3-level location selector, optional auto-generated headline, and collapsible accordion for bonus photos/details.
+- `assets/style.css` with Microsoft 365 Light Fluent theme, dropzone, category chips, accordion, KPI cards, and data table styles.
 - `index.php` and `post_tolet.php` to pre-select Bangladesh when it is the only country so all 8 divisions load immediately, with official Division / District / Upazila-Thana labels.
-- `docs/backlog.md` marking Sprint 2 through Sprint 5 tasks complete.
+- `docs/backlog.md` marking Sprint 2 through Sprint 6 tasks complete.
 - `.gitignore` and `AGENTS.md` to maintain `docs/codebase_map.md` as a git-ignored debugging reference and enforce plain human copy without em-dashes or AI footprints.
 
 ## 2026-12-11 - Project Initialization (Sprint 1)

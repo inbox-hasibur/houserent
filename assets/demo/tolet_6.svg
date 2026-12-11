@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420">
+  <rect width="640" height="420" fill="#F3F4F6"/>
+  <rect x="40" y="34" width="560" height="352" rx="16" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="3"/>
+  <rect x="64" y="56" width="512" height="68" rx="10" fill="#6B7280"/>
+  <text x="320" y="101" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="31" font-weight="700" fill="#FFFFFF">ARCHIVED TO-LET BOARD</text>
+  <text x="320" y="176" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="600" fill="#4B5563">2 Bed Lake-View Flat | 6th Floor</text>
+  <text x="320" y="218" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" fill="#6B7280">Aftab Nagar Block C, Dhaka</text>
+  <rect x="130" y="248" width="380" height="58" rx="10" fill="#F3F4F6" stroke="#E5E7EB" stroke-width="2"/>
+  <text x="320" y="285" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="700" fill="#4B5563">Past Rent: 19,500 BDT</text>
+  <text x="320" y="352" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="26" font-weight="700" fill="#374151">Owner: 01715-445566</text>
+</svg>

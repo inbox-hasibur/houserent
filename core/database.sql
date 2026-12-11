@@ -760,7 +760,7 @@ INSERT INTO locations (parent_id, level, name) VALUES
 (@c, 'area', 'Sherpur Sadar'), (@c, 'area', 'Sreebardi');
 
 -- ============================================================================
--- Seed Data: 6 Demo Listings across Bangladesh (5 Active + 1 Grayed-Out Archive)
+-- Seed Data: 7 Demo Listings across Bangladesh (5 Active + 1 Grayed-Out + 1 Pending)
 -- ============================================================================
 INSERT INTO listings (
     id, user_id, country_id, division_id, city_id, area_id,
@@ -823,12 +823,56 @@ INSERT INTO listings (
     'grayed_out', 31, DATE_SUB(NOW(), INTERVAL 4 MONTH), DATE_SUB(NOW(), INTERVAL 4 MONTH)
 );
 
+-- Pending demo upload in Sylhet (for Admin Moderation queue demonstration)
+SELECT id INTO @syl_div FROM locations WHERE level = 'division' AND name = 'Sylhet Division' LIMIT 1;
+SELECT id INTO @syl_city FROM locations WHERE parent_id = @syl_div AND name = 'Sylhet City' LIMIT 1;
+SELECT id INTO @syl_area FROM locations WHERE parent_id = @syl_city AND name = 'Akhalia' LIMIT 1;
+
+INSERT INTO listings (
+    id, user_id, country_id, division_id, city_id, area_id,
+    title, category, monthly_rent, advance_deposit, bedrooms, bathrooms,
+    floor_info, address_line, landlord_phone, normalized_phone,
+    description, status, phone_views, marked_rented_at, last_seen_at
+) VALUES (
+    7, 2, 1, @syl_div, @syl_city, @syl_area,
+    '2-Room Bachelor Flat near SUST Gate, Akhalia',
+    'bachelor', 13500, 13500, 2, 1, '2nd Floor',
+    'Surma R/A, Akhalia, Sylhet',
+    '01718-667788', '01718667788',
+    'Student-friendly 2-room bachelor flat with Wi-Fi line and bike parking.',
+    'pending', 0, NULL, NOW()
+);
+
 -- ============================================================================
--- Seed Data: Sample Team-Up & Contributor Point Transactions
+-- Seed Data: Listing Demo Images (Offline SVG Signboards & Multi-Photo Galleries)
+-- ============================================================================
+INSERT INTO listing_images (listing_id, image_path, image_type, uploaded_by) VALUES
+(1, 'assets/demo/tolet_1.svg', 'signboard', 2),
+(1, 'assets/demo/exterior_1.svg', 'exterior', 2),
+(1, 'assets/demo/interior_1.svg', 'interior', 2),
+(2, 'assets/demo/tolet_2.svg', 'signboard', 2),
+(2, 'assets/demo/interior_1.svg', 'interior', 2),
+(3, 'assets/demo/tolet_3.svg', 'signboard', 2),
+(4, 'assets/demo/tolet_4.svg', 'signboard', 2),
+(5, 'assets/demo/tolet_5.svg', 'signboard', 2),
+(6, 'assets/demo/tolet_6.svg', 'signboard', 2),
+(7, 'assets/demo/tolet_7.svg', 'signboard', 2);
+
+-- ============================================================================
+-- Seed Data: Sample Team-Up, Status Report, Points Ledger & Payout Request
 -- ============================================================================
 INSERT INTO team_ups (id, listing_id, user_id, slots_needed, slots_filled, rent_per_person, move_in_month, note, contact_phone, status) VALUES
 (1, 2, 3, 2, 1, 14000, 'Next Month', 'Looking for 1 non-smoking student or software intern to split this 2-bed Dhanmondi flat.', '01711000003', 'open');
 
+INSERT INTO status_reports (id, listing_id, user_id, report_type, note, status) VALUES
+(1, 6, 3, 'vacant_again', 'Passed by Aftab Nagar Block C today and noticed a fresh To-Let board on the gate.', 'pending');
+
 INSERT INTO point_transactions (id, user_id, listing_id, points, reason) VALUES
-(1, 2, 1, 85, 'Approved To-Let signboard upload + interior details'),
-(2, 2, 2, 60, 'Approved To-Let signboard upload + verified phone');
+(1, 2, 1, 85, 'Approved To-Let signboard upload + extra photos + complete details'),
+(2, 2, 2, 60, 'Approved To-Let signboard upload + interior photo'),
+(3, 2, 3, 50, 'Approved To-Let signboard upload'),
+(4, 2, 4, 50, 'Approved To-Let signboard upload'),
+(5, 2, NULL, -100, 'MFS payout request (bKash: 01711000002)');
+
+INSERT INTO payout_requests (id, user_id, points_redeemed, amount_bdt, mfs_provider, mfs_number, status, admin_note) VALUES
+(1, 2, 100, 100.00, 'bKash', '01711000002', 'pending', NULL);

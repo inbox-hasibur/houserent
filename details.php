@@ -38,11 +38,20 @@ if ($listingId > 0) {
          INNER JOIN locations ld ON ld.id = l.division_id
          INNER JOIN locations lci ON lci.id = l.city_id
          INNER JOIN locations la ON la.id = l.area_id
-         WHERE l.id = ? AND l.status IN ('active', 'grayed_out')
+         WHERE l.id = ?
          LIMIT 1"
     );
     $stmt->execute([$listingId]);
-    $listing = $stmt->fetch();
+    $row = $stmt->fetch();
+
+    if ($row) {
+        $isPublic = in_array($row['status'], ['active', 'grayed_out'], true);
+        $isOwner  = ($currentUser !== null && $currentUser['id'] === (int) $row['user_id']);
+        $isAdmin  = ($currentUser !== null && $currentUser['role'] === 'admin');
+        if ($isPublic || $isOwner || $isAdmin) {
+            $listing = $row;
+        }
+    }
 }
 
 if (!$listing) {
@@ -140,7 +149,15 @@ render_header((string) $listing['title']);
     <a href="index.php?country_id=<?= (int) $listing['country_id'] ?>&amp;division_id=<?= (int) $listing['division_id'] ?>&amp;city_id=<?= (int) $listing['city_id'] ?>&amp;area_id=<?= (int) $listing['area_id'] ?>"><?= e($listing['area_name']) ?></a>
 </nav>
 
-<?php if ($isGrayed): ?>
+<?php if ($listing['status'] === 'pending'): ?>
+    <div class="alert alert-warning" role="status">
+        Pending Admin Approval: once verified by an administrator, this listing will appear in public search and credit points to your Wallet.
+    </div>
+<?php elseif ($listing['status'] === 'rejected'): ?>
+    <div class="alert alert-error" role="status">
+        This upload was rejected during moderation.
+    </div>
+<?php elseif ($isGrayed): ?>
     <div class="alert alert-info" role="status">
         This listing was marked rented <?= e(time_ago($listing['marked_rented_at'] ?: $listing['last_seen_at'])) ?>. You can still call the landlord to check upcoming availability or report if it is vacant again.
     </div>
@@ -436,15 +453,34 @@ render_header((string) $listing['title']);
                 Advance: <?= (int) $listing['advance_deposit'] > 0 ? e(format_detail_rent((int) $listing['advance_deposit'])) : 'Negotiable' ?>
             </p>
 
-            <button
-                type="button"
-                class="btn btn-primary btn-block"
-                data-reveal-phone
-                data-listing-id="<?= (int) $listing['id'] ?>"
-                data-ajax-url="core/ajax.php"
-            >
-                View Phone / Call Landlord
-            </button>
+            <?php $telClean = preg_replace('/[^\d+]/', '', (string) $listing['landlord_phone']) ?? (string) $listing['landlord_phone']; ?>
+            <div class="inline-actions">
+                <a
+                    href="tel:<?= e($telClean) ?>"
+                    class="btn btn-primary"
+                    style="flex:1;"
+                    data-track-phone
+                    data-listing-id="<?= (int) $listing['id'] ?>"
+                    data-ajax-url="core/ajax.php"
+                >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                    <span><?= e($listing['landlord_phone']) ?></span>
+                </a>
+                <button
+                    type="button"
+                    class="btn btn-secondary"
+                    data-copy-phone="<?= e($listing['landlord_phone']) ?>"
+                    title="Copy phone number"
+                >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span data-copy-label>Copy</span>
+                </button>
+            </div>
 
             <ul class="meta-list" style="margin-top:16px; padding-top:14px; border-top:1px solid var(--border-hairline);">
                 <li><strong>Spotted by:</strong> <?= e($listing['contributor_name']) ?></li>

@@ -440,16 +440,32 @@ render_header('Browse Rentals');
                         </div>
 
                         <div class="listing-actions">
-                            <button
-                                type="button"
+                            <?php $telClean = preg_replace('/[^\d+]/', '', (string) $item['landlord_phone']) ?? (string) $item['landlord_phone']; ?>
+                            <a
+                                href="tel:<?= e($telClean) ?>"
                                 class="btn btn-primary btn-sm"
-                                data-reveal-phone
+                                data-track-phone
                                 data-listing-id="<?= (int) $item['id'] ?>"
                                 data-ajax-url="core/ajax.php"
                             >
-                                View Phone
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                                </svg>
+                                <span><?= e($item['landlord_phone']) ?></span>
+                            </a>
+                            <button
+                                type="button"
+                                class="btn btn-secondary btn-sm"
+                                data-copy-phone="<?= e($item['landlord_phone']) ?>"
+                                title="Copy phone number"
+                            >
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                                <span data-copy-label>Copy</span>
                             </button>
-                            <a href="details.php?id=<?= (int) $item['id'] ?>" class="btn btn-secondary btn-sm">View Details</a>
+                            <a href="details.php?id=<?= (int) $item['id'] ?>" class="btn btn-secondary btn-sm">Details</a>
                             <?php if (is_logged_in() && !$isGrayed): ?>
                                 <button
                                     type="button"

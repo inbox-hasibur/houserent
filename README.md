@@ -51,7 +51,8 @@ houserent/
 │   └── database.sql       # MySQL schema & Bangladesh 8-division location seeds
 ├── assets/
 │   ├── style.css          # Microsoft 365 Light Fluent minimal white responsive UI
-│   ├── script.js          # Cascading selects, OCR preview, archive & Team-Up handlers
+│   ├── script.js          # Cascading selects, dial/copy, OCR preview, archive & Team-Up handlers
+│   ├── demo/              # Offline SVG signboard & room demo images
 │   └── uploads/
 │       └── .gitkeep       # Stores uploaded To-Let signboard photos
 └── docs/

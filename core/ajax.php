@@ -185,6 +185,14 @@ try {
             );
             $updStmt->execute([$listingId]);
 
+            $ptCheck = $pdo->prepare(
+                "SELECT id FROM point_transactions WHERE user_id = ? AND listing_id = ? AND reason LIKE 'Verified rented%' LIMIT 1"
+            );
+            $ptCheck->execute([(int) $user['id'], $listingId]);
+            if (!$ptCheck->fetch()) {
+                award_points($pdo, (int) $user['id'], 10, 'Verified rented status report', $listingId);
+            }
+
             $pdo->commit();
         } catch (Throwable $txEx) {
             if ($pdo->inTransaction()) {

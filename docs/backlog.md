@@ -45,10 +45,10 @@
 - [x] Build **Co-Tenant Team-Up** section on `details.php`: create a Team-Up group (slots needed, rent split per person, note) and send/accept Team-Up join requests via `core/ajax.php`.
 
 ### Sprint 6 - Contributor Points Wallet & Admin Panel (Weeks 11 to 12)
-- [ ] Implement Points Engine in `core/functions.php` (credit points on approved uploads: base points for signboard + bonus for extra photos/details + micro-points for verified reports).
-- [ ] Build `wallet.php` displaying contributor's uploaded posts, points balance, transaction history, and MFS (bKash/Nagad) payout request form.
-- [ ] Build `admin/index.php` (RBAC-protected): approve/reject pending uploads, verify rented/restore reports, inspect OCR merges, and approve/mark Paid on payout requests.
-- [ ] Build `admin/locations.php` (RBAC-protected): CRUD panel to add/edit Divisions, Districts/Cities, and Areas/Upazilas dynamically.
+- [x] Implement Points Engine in `core/functions.php` (credit points on approved uploads: base points for signboard + bonus for extra photos/details + micro-points for verified reports).
+- [x] Build `wallet.php` displaying contributor's uploaded posts, points balance, transaction history, and MFS (bKash/Nagad) payout request form.
+- [x] Build `admin/index.php` (RBAC-protected): approve/reject pending uploads, verify rented/restore reports, inspect OCR merges, and approve/mark Paid on payout requests.
+- [x] Build `admin/locations.php` (RBAC-protected): CRUD panel to add/edit Divisions, Districts/Cities, and Areas/Upazilas dynamically.
 
 ### Sprint 7 - QA Testing, Seeded Demo & Live Deployment (Weeks 13 to 14)
 - [ ] Run end-to-end QA across all roles (Tenant, Contributor, Admin), security audit (XSS escaping via `htmlspecialchars()`, PDO prepared statements, file upload safety).
