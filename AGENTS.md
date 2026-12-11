@@ -33,5 +33,6 @@ After completing **every** development task (before committing and pushing):
 1. Mark the completed item(s) `[x]` in `docs/backlog.md`.
 2. Add a brief note under `## Unreleased` in `docs/ChangeLog.md`.
 3. Update `docs/about_project.md` (and `README.md` / `docs/srs.md` if relevant) whenever files, tables, or setup instructions change.
-4. Run `php -l` on all modified `.php` files when PHP is available to verify zero syntax errors.
-5. Commit with a natural 2–5 word message and push to GitHub (`origin main`).
+4. Regenerate `docs/Codebase map, Dependencies & Knowledge graph.md` (local/git-ignored) so its file inventory, dependency graph, and symbol index match the current codebase.
+5. Run `php -l` on all modified `.php` files when PHP is available to verify zero syntax errors.
+6. Commit with a natural 2–5 word message and push to GitHub (`origin main`).

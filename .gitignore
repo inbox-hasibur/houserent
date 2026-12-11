@@ -17,3 +17,6 @@ desktop.ini
 *.swp
 *.swo
 *~
+
+# Auto-generated local codebase map
+docs/Codebase map, Dependencies & Knowledge graph.md
