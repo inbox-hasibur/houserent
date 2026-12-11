@@ -2,25 +2,109 @@
 /**
  * HouseRent — JSON AJAX Endpoint Handler
  *
- * Purpose:
- *   Handles lightweight asynchronous requests from assets/script.js:
- *   - Cascading location dropdowns (City -> Area -> Sub-Area)
- *   - Live OCR auto-fill preview on signboard upload
- *   - Quick status actions (report rented, co-tenant interest)
- *
- * Planned Business Logic: Sprint 3–5
+ * Handles lightweight asynchronous requests from assets/script.js:
+ *   - action=locations    (GET)  : Cascading Country -> Division -> City -> Area options
+ *   - action=reveal_phone (POST/GET) : Increments phone_views and returns phone + tel: link
  */
+
+ini_set('display_errors', '0');
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/functions.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
-$action = $_GET['action'] ?? $_POST['action'] ?? '';
+/**
+ * Outputs a clean JSON response and terminates execution.
+ */
+function json_response(array $payload, int $statusCode = 200): void
+{
+    http_response_code($statusCode);
+    echo json_encode($payload);
+    exit;
+}
 
-// Placeholder JSON response for Sprint 1 initialization
-echo json_encode([
-    'ok'      => true,
-    'action'  => $action,
-    'message' => 'AJAX endpoint stub ready (implementation starts in Sprint 3).',
-]);
+try {
+    $pdo    = get_db();
+    $action = trim((string) ($_GET['action'] ?? $_POST['action'] ?? ''));
+
+    if ($action === 'locations') {
+        $parentId = (int) ($_GET['parent_id'] ?? 0);
+        $level    = trim((string) ($_GET['level'] ?? ''));
+
+        if ($parentId > 0) {
+            $stmt = $pdo->prepare(
+                'SELECT id, name, level
+                 FROM locations
+                 WHERE parent_id = ?
+                 ORDER BY name ASC'
+            );
+            $stmt->execute([$parentId]);
+            $rows = $stmt->fetchAll();
+        } elseif ($level === 'country') {
+            $stmt = $pdo->prepare(
+                'SELECT id, name, level
+                 FROM locations
+                 WHERE parent_id IS NULL AND level = ?
+                 ORDER BY name ASC'
+            );
+            $stmt->execute(['country']);
+            $rows = $stmt->fetchAll();
+        } else {
+            $rows = [];
+        }
+
+        json_response([
+            'ok'        => true,
+            'locations' => $rows,
+        ]);
+    }
+
+    if ($action === 'reveal_phone') {
+        $listingId = (int) ($_POST['listing_id'] ?? $_GET['listing_id'] ?? 0);
+        if ($listingId <= 0) {
+            json_response([
+                'ok'    => false,
+                'error' => 'Invalid listing ID.',
+            ], 400);
+        }
+
+        $stmt = $pdo->prepare(
+            "SELECT id, landlord_phone
+             FROM listings
+             WHERE id = ? AND status IN ('active', 'grayed_out')
+             LIMIT 1"
+        );
+        $stmt->execute([$listingId]);
+        $listing = $stmt->fetch();
+
+        if (!$listing) {
+            json_response([
+                'ok'    => false,
+                'error' => 'Listing not found.',
+            ], 404);
+        }
+
+        $updateStmt = $pdo->prepare('UPDATE listings SET phone_views = phone_views + 1 WHERE id = ?');
+        $updateStmt->execute([$listingId]);
+
+        $phone    = (string) $listing['landlord_phone'];
+        $telClean = preg_replace('/[^\d+]/', '', $phone) ?? $phone;
+
+        json_response([
+            'ok'    => true,
+            'phone' => $phone,
+            'tel'   => 'tel:' . $telClean,
+        ]);
+    }
+
+    json_response([
+        'ok'    => false,
+        'error' => 'Unsupported AJAX action.',
+    ], 400);
+} catch (Throwable $ex) {
+    json_response([
+        'ok'    => false,
+        'error' => 'Server error processing request.',
+    ], 500);
+}

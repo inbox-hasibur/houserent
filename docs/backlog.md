@@ -31,10 +31,10 @@
 - [x] Build `register.php`, `login.php`, and `logout.php` using `password_hash()` / `password_verify()` and role assignment (`user`, `contributor`, `admin`).
 
 ### Sprint 3 — Idealista-Style Browsing, Cascading Filters & Listing Details (Weeks 5–6)
-- [ ] Build responsive two-column UI in `assets/style.css` (left filter sidebar + right horizontal property cards + clean mobile layout).
-- [ ] Implement cascading location endpoint in `core/ajax.php` (`action=locations`) and dynamic dropdown loader in `assets/script.js` (`Country → Division → City → Area`).
-- [ ] Build `index.php` search & filter queries (location, category incl. Room Sublet & Godown Sublet, Min–Max rent, bedrooms, sort by Most Recent / Lowest Rent).
-- [ ] Build `details.php` displaying signboard + building/room photo gallery, specs, location breadcrumb, and AJAX **"View Phone / Call"** reveal button.
+- [x] Build responsive two-column UI in `assets/style.css` (left filter sidebar + right horizontal property cards + clean mobile layout).
+- [x] Implement cascading location endpoint in `core/ajax.php` (`action=locations`) and dynamic dropdown loader in `assets/script.js` (`Country → Division → City → Area`).
+- [x] Build `index.php` search & filter queries (location, category incl. Room Sublet & Godown Sublet, Min–Max rent, bedrooms, sort by Most Recent / Lowest Rent).
+- [x] Build `details.php` displaying signboard + building/room photo gallery, specs, location breadcrumb, and AJAX **"View Phone / Call"** reveal button.
 
 ### Sprint 4 — Crowdsourced To-Let Upload, OCR & Smart Auto-Merge (Weeks 7–8)
 - [ ] Build `post_tolet.php` upload form with cascading locations, category selector (incl. Sublet & Godown Sublet), mandatory signboard photo, optional building/room photos, and secure image validation (`jpg/png/webp`, max size).

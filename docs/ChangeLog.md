@@ -5,6 +5,10 @@ All notable project changes for **HouseRent (`houserent.app`)** are tracked here
 ## Unreleased
 
 ### Added
+- `index.php` Idealista-inspired two-column browse page with map-free cascading filters (`Country -> Division -> City -> Area`), quick category tabs, rent/bedroom/keyword filters, grayed-out archive toggle, sorting, SVG photo fallback, and horizontal listing cards.
+- `details.php` full signboard details page with location breadcrumb, archived status banner, interactive photo gallery/thumbnails, structured specs grid, open Team-Up previews, and AJAX phone reveal.
+- `core/ajax.php` JSON handlers for `action=locations` and `action=reveal_phone` (`phone_views` counter + `tel:` link).
+- `assets/script.js` Vanilla JS handlers for cascading location selects (`[data-location-chain]`), phone reveal (`[data-reveal-phone]`), mobile filter drawer toggle (`[data-filter-toggle]`), and gallery thumbnail switching (`[data-gallery-thumb]`).
 - `core/database.sql` normalized 9-table MySQL InnoDB schema (`users`, `locations`, `listings`, `listing_images`, `team_ups`, `team_up_requests`, `status_reports`, `point_transactions`, `payout_requests`) plus realistic Bangladesh & Spain demo seed data.
 - `core/db.php` singleton PDO MySQL connection with `core/local_config.php` override support and a Light Fluent setup fallback screen.
 - `core/functions.php` shared helpers (`current_user`, `require_login`, `require_admin`, `csrf_token`, `verify_csrf`, `flash_set`, `flash_get`, `normalize_phone`, `category_label`, `time_ago`, `render_header`, `render_footer`).
@@ -13,8 +17,8 @@ All notable project changes for **HouseRent (`houserent.app`)** are tracked here
 - `docs/ChangeLog.md` to track changes across sprints.
 
 ### Updated
-- `assets/style.css` to a Microsoft 365 Light Fluent minimal white theme (`#FAFAFC` canvas, `#FFFFFF` cards, `#0F6CBD` Fluent Blue accent, responsive `.browse-layout` & `.listing-card` styles).
-- `docs/backlog.md` marking Sprint 2 database & authentication tasks complete.
+- `assets/style.css` with Microsoft 365 Light Fluent browse topbar, category pills, horizontal listing cards, mobile drawer styles, and `details.php` gallery/specs/Team-Up layout rules.
+- `docs/backlog.md` marking Sprint 2 and Sprint 3 tasks complete.
 
 ### Removed
 - `dev.bat` and `run.ps1` to keep only the single `start` file in the project root.
