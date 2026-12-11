@@ -6,6 +6,7 @@
  *   2. One-click "View Phone / Call" reveal ([data-reveal-phone])
  *   3. Mobile filter drawer toggle ([data-filter-toggle])
  *   4. Details photo gallery thumbnail switcher ([data-gallery-thumb])
+ *   5. Live signboard photo preview & OCR auto-fill ([data-signboard-input], [data-ocr-scan-btn])
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -13,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initPhoneRevealButtons();
     initMobileFilterToggle();
     initGalleryThumbnails();
+    initSignboardUploadAndOcr();
 });
 
 /**
@@ -185,4 +187,137 @@ function initGalleryThumbnails() {
             thumb.classList.add('is-selected');
         });
     });
+}
+
+/**
+ * Shows live signboard image preview and triggers core/ajax.php?action=ocr_scan.
+ */
+function initSignboardUploadAndOcr() {
+    const fileInput  = document.querySelector('[data-signboard-input]');
+    const previewBox = document.querySelector('[data-signboard-preview]');
+    const previewImg = document.querySelector('[data-signboard-preview-img]');
+    const scanBtn    = document.querySelector('[data-ocr-scan-btn]');
+    const statusBox  = document.querySelector('[data-ocr-status]');
+    const phoneInput = document.querySelector('[data-ocr-phone]');
+    const rentInput  = document.querySelector('[data-ocr-rent]');
+    const catSelect  = document.querySelector('[data-ocr-category]');
+
+    if (!fileInput) {
+        return;
+    }
+
+    let currentObjectUrl = null;
+
+    fileInput.addEventListener('change', () => {
+        const file = fileInput.files && fileInput.files[0];
+
+        if (currentObjectUrl) {
+            URL.revokeObjectURL(currentObjectUrl);
+            currentObjectUrl = null;
+        }
+
+        if (!file) {
+            if (previewBox) {
+                previewBox.hidden = true;
+            }
+            if (scanBtn) {
+                scanBtn.disabled = true;
+            }
+            return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            setOcrStatus(statusBox, 'error', 'Image exceeds 5 MB limit. Please select a smaller photo.');
+            fileInput.value = '';
+            if (previewBox) {
+                previewBox.hidden = true;
+            }
+            if (scanBtn) {
+                scanBtn.disabled = true;
+            }
+            return;
+        }
+
+        if (previewBox && previewImg) {
+            currentObjectUrl = URL.createObjectURL(file);
+            previewImg.src = currentObjectUrl;
+            previewBox.hidden = false;
+        }
+
+        if (scanBtn) {
+            scanBtn.disabled = false;
+        }
+        setOcrStatus(statusBox, 'info', 'Photo ready. Click "Scan Phone from Signboard" or enter details manually.');
+    });
+
+    if (!scanBtn) {
+        return;
+    }
+
+    scanBtn.addEventListener('click', async () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) {
+            setOcrStatus(statusBox, 'warning', 'Choose a signboard photo first.');
+            return;
+        }
+
+        const ajaxUrl      = scanBtn.dataset.ajaxUrl || 'core/ajax.php';
+        const csrfToken    = scanBtn.dataset.csrf || '';
+        const originalText = scanBtn.textContent;
+
+        scanBtn.disabled = true;
+        scanBtn.textContent = 'Scanning signboard...';
+        setOcrStatus(statusBox, 'info', 'Scanning image for phone number and rent clues...');
+
+        try {
+            const formData = new FormData();
+            formData.append('action', 'ocr_scan');
+            formData.append('csrf_token', csrfToken);
+            formData.append('signboard_photo', file);
+
+            const res  = await fetch(ajaxUrl, { method: 'POST', body: formData });
+            const data = await res.json();
+
+            if (!res.ok || !data.ok) {
+                throw new Error(data.error || 'OCR scan failed.');
+            }
+
+            if (data.phone && phoneInput) {
+                phoneInput.value = String(data.phone);
+            }
+            if (data.rent && rentInput && !rentInput.value) {
+                rentInput.value = String(data.rent);
+            }
+            if (data.category && catSelect && !catSelect.dataset.userChanged) {
+                catSelect.value = String(data.category);
+            }
+
+            const type = data.phone ? 'success' : 'warning';
+            setOcrStatus(statusBox, type, data.message || 'Scan completed.');
+        } catch (err) {
+            setOcrStatus(statusBox, 'warning', (err && err.message) ? err.message : 'OCR unavailable. Please enter phone manually.');
+        } finally {
+            scanBtn.disabled = false;
+            scanBtn.textContent = originalText;
+        }
+    });
+
+    if (catSelect) {
+        catSelect.addEventListener('change', () => {
+            catSelect.dataset.userChanged = '1';
+        });
+    }
+}
+
+/**
+ * Updates the OCR status alert banner safely using textContent.
+ */
+function setOcrStatus(statusBox, type, message) {
+    if (!statusBox) {
+        return;
+    }
+
+    statusBox.className = `alert alert-${type}`;
+    statusBox.textContent = message;
+    statusBox.hidden = false;
 }

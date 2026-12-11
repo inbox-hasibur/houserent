@@ -285,3 +285,220 @@ function render_footer(bool $isAdmin = false): void
 </html>
     <?php
 }
+
+/**
+ * Validates an uploaded image file (MIME type, extension, max 5 MB) without saving it yet.
+ *
+ * @return array{ok: bool, ext?: string, error?: string}
+ */
+function validate_uploaded_image(array $file): array
+{
+    $errorCode = (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE);
+    if ($errorCode !== UPLOAD_ERR_OK) {
+        return ['ok' => false, 'error' => 'File upload failed or no file was selected.'];
+    }
+
+    $size = (int) ($file['size'] ?? 0);
+    if ($size <= 0 || $size > 5 * 1024 * 1024) {
+        return ['ok' => false, 'error' => 'Image size must be between 1 byte and 5 MB.'];
+    }
+
+    $tmpPath = (string) ($file['tmp_name'] ?? '');
+    if ($tmpPath === '' || !file_exists($tmpPath)) {
+        return ['ok' => false, 'error' => 'Temporary upload file is missing.'];
+    }
+
+    $origExt     = strtolower((string) pathinfo((string) ($file['name'] ?? ''), PATHINFO_EXTENSION));
+    $allowedExts = ['jpg', 'jpeg', 'png', 'webp'];
+    if (!in_array($origExt, $allowedExts, true)) {
+        return ['ok' => false, 'error' => 'Only JPG, PNG, and WebP images are allowed.'];
+    }
+
+    $imgInfo = @getimagesize($tmpPath);
+    $mime    = is_array($imgInfo) ? (string) ($imgInfo['mime'] ?? '') : '';
+
+    if ($mime === '' && function_exists('finfo_open')) {
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+        if ($finfo !== false) {
+            $mime = (string) finfo_file($finfo, $tmpPath);
+            finfo_close($finfo);
+        }
+    }
+
+    $mimeMap = [
+        'image/jpeg' => 'jpg',
+        'image/png'  => 'png',
+        'image/webp' => 'webp',
+    ];
+
+    if (!isset($mimeMap[$mime])) {
+        return ['ok' => false, 'error' => 'Uploaded file is not a valid JPG, PNG, or WebP image.'];
+    }
+
+    return ['ok' => true, 'ext' => $mimeMap[$mime]];
+}
+
+/**
+ * Saves a validated HTTP uploaded image safely into assets/uploads/.
+ *
+ * @return array{ok: bool, path?: string, error?: string}
+ */
+function save_uploaded_image(array $file, string $prefix = 'tolet'): array
+{
+    $check = validate_uploaded_image($file);
+    if (!$check['ok']) {
+        return $check;
+    }
+
+    $uploadDir = dirname(__DIR__) . '/assets/uploads';
+    if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
+        return ['ok' => false, 'error' => 'Could not prepare upload directory.'];
+    }
+
+    $safePrefix = preg_replace('/[^a-z0-9_-]/i', '', $prefix) ?: 'tolet';
+    $filename   = sprintf('%s_%s_%s.%s', $safePrefix, date('Ymd_His'), bin2hex(random_bytes(4)), $check['ext']);
+    $destPath   = $uploadDir . '/' . $filename;
+    $tmpPath    = (string) $file['tmp_name'];
+
+    if (PHP_SAPI === 'cli' && !is_uploaded_file($tmpPath)) {
+        $moved = copy($tmpPath, $destPath);
+    } else {
+        if (!is_uploaded_file($tmpPath)) {
+            return ['ok' => false, 'error' => 'Invalid upload source.'];
+        }
+        $moved = move_uploaded_file($tmpPath, $destPath);
+    }
+
+    if (!$moved) {
+        return ['ok' => false, 'error' => 'Failed to save uploaded image to assets/uploads/.'];
+    }
+
+    return ['ok' => true, 'path' => 'assets/uploads/' . $filename];
+}
+
+/**
+ * Finds a matching listing by normalized phone + area; merges new photos into it
+ * (auto-restoring grayed_out listings to active) or creates a brand-new listing.
+ *
+ * @param array<int, array{path: string, type: string}> $extraImages
+ * @return array{listing_id: int, mode: string}
+ */
+function save_listing_or_auto_merge(
+    PDO $pdo,
+    int $userId,
+    array $data,
+    string $signboardPath,
+    array $extraImages = []
+): array {
+    $normalizedPhone = normalize_phone((string) $data['landlord_phone']);
+    $areaId          = (int) $data['area_id'];
+
+    $pdo->beginTransaction();
+
+    try {
+        $matchStmt = $pdo->prepare(
+            "SELECT id, status, description
+             FROM listings
+             WHERE normalized_phone = ? AND area_id = ? AND status IN ('active', 'grayed_out', 'pending')
+             ORDER BY CASE status WHEN 'active' THEN 0 WHEN 'grayed_out' THEN 1 ELSE 2 END, id DESC
+             LIMIT 1"
+        );
+        $matchStmt->execute([$normalizedPhone, $areaId]);
+        $existing = $matchStmt->fetch();
+
+        if ($existing) {
+            $listingId = (int) $existing['id'];
+            $wasGrayed = ($existing['status'] === 'grayed_out');
+
+            $newDesc = trim((string) ($data['description'] ?? ''));
+            $oldDesc = trim((string) ($existing['description'] ?? ''));
+            $mergedDesc = $oldDesc;
+            if ($newDesc !== '' && !str_contains($oldDesc, $newDesc)) {
+                $mergedDesc = ($oldDesc !== '' ? $oldDesc . "\n\n" : '') . '[New sighting note]: ' . $newDesc;
+            }
+
+            if ($wasGrayed) {
+                $upd = $pdo->prepare(
+                    "UPDATE listings
+                     SET status = 'active',
+                         marked_rented_at = NULL,
+                         last_seen_at = NOW(),
+                         monthly_rent = ?,
+                         description = ?
+                     WHERE id = ?"
+                );
+                $upd->execute([(int) $data['monthly_rent'], $mergedDesc, $listingId]);
+            } else {
+                $upd = $pdo->prepare(
+                    'UPDATE listings
+                     SET last_seen_at = NOW(),
+                         monthly_rent = ?,
+                         description = ?
+                     WHERE id = ?'
+                );
+                $upd->execute([(int) $data['monthly_rent'], $mergedDesc, $listingId]);
+            }
+
+            $imgStmt = $pdo->prepare(
+                'INSERT INTO listing_images (listing_id, image_path, image_type, uploaded_by) VALUES (?, ?, ?, ?)'
+            );
+            $imgStmt->execute([$listingId, $signboardPath, 'signboard', $userId]);
+            foreach ($extraImages as $img) {
+                $imgStmt->execute([$listingId, $img['path'], $img['type'], $userId]);
+            }
+
+            $pdo->commit();
+            return [
+                'listing_id' => $listingId,
+                'mode'       => $wasGrayed ? 'restored' : 'merged',
+            ];
+        }
+
+        $insStmt = $pdo->prepare(
+            "INSERT INTO listings (
+                user_id, country_id, division_id, city_id, area_id,
+                title, category, monthly_rent, advance_deposit, bedrooms, bathrooms,
+                floor_info, address_line, landlord_phone, normalized_phone,
+                description, status, last_seen_at
+             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', NOW())"
+        );
+        $insStmt->execute([
+            $userId,
+            (int) $data['country_id'],
+            (int) $data['division_id'],
+            (int) $data['city_id'],
+            $areaId,
+            (string) $data['title'],
+            (string) $data['category'],
+            (int) $data['monthly_rent'],
+            (int) ($data['advance_deposit'] ?? 0),
+            (int) ($data['bedrooms'] ?? 1),
+            (int) ($data['bathrooms'] ?? 1),
+            (string) ($data['floor_info'] ?? ''),
+            (string) $data['address_line'],
+            (string) $data['landlord_phone'],
+            $normalizedPhone,
+            trim((string) ($data['description'] ?? '')),
+        ]);
+
+        $newId   = (int) $pdo->lastInsertId();
+        $imgStmt = $pdo->prepare(
+            'INSERT INTO listing_images (listing_id, image_path, image_type, uploaded_by) VALUES (?, ?, ?, ?)'
+        );
+        $imgStmt->execute([$newId, $signboardPath, 'signboard', $userId]);
+        foreach ($extraImages as $img) {
+            $imgStmt->execute([$newId, $img['path'], $img['type'], $userId]);
+        }
+
+        $pdo->commit();
+        return [
+            'listing_id' => $newId,
+            'mode'       => 'created',
+        ];
+    } catch (Throwable $ex) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $ex;
+    }
+}

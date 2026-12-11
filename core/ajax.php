@@ -3,14 +3,16 @@
  * HouseRent — JSON AJAX Endpoint Handler
  *
  * Handles lightweight asynchronous requests from assets/script.js:
- *   - action=locations    (GET)  : Cascading Country -> Division -> City -> Area options
+ *   - action=locations    (GET)      : Cascading Country -> Division -> City -> Area options
  *   - action=reveal_phone (POST/GET) : Increments phone_views and returns phone + tel: link
+ *   - action=ocr_scan     (POST)     : Scans uploaded signboard image and returns parsed clues
  */
 
 ini_set('display_errors', '0');
 
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/ocr.php';
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -96,6 +98,40 @@ try {
             'phone' => $phone,
             'tel'   => 'tel:' . $telClean,
         ]);
+    }
+
+    if ($action === 'ocr_scan') {
+        if (!is_logged_in()) {
+            json_response([
+                'ok'    => false,
+                'error' => 'Please sign in to scan To-Let signboards.',
+            ], 401);
+        }
+
+        if (!verify_csrf($_POST['csrf_token'] ?? null)) {
+            json_response([
+                'ok'    => false,
+                'error' => 'Security token expired. Reload the page and try again.',
+            ], 403);
+        }
+
+        if (empty($_FILES['signboard_photo'])) {
+            json_response([
+                'ok'    => false,
+                'error' => 'Please choose a signboard photo first.',
+            ], 400);
+        }
+
+        $validation = validate_uploaded_image($_FILES['signboard_photo']);
+        if (!$validation['ok']) {
+            json_response([
+                'ok'    => false,
+                'error' => $validation['error'] ?? 'Invalid image upload.',
+            ], 400);
+        }
+
+        $result = extract_signboard_info((string) $_FILES['signboard_photo']['tmp_name']);
+        json_response($result);
     }
 
     json_response([

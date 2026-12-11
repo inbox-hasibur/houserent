@@ -5,6 +5,10 @@ All notable project changes for **HouseRent (`houserent.app`)** are tracked here
 ## Unreleased
 
 ### Added
+- `post_tolet.php` signboard upload form with cascading locations, category selector (incl. Room Sublet & Godown Sublet), mandatory signboard photo, optional exterior/interior photos, and MIME/extension/size validation.
+- `core/ocr.php` OCR.space PHP cURL extraction (`get_ocr_config`, `run_ocr_space_curl`, `parse_signboard_text`, `extract_signboard_info`) supporting Bangladeshi/international phones, rent amounts (`18k`, `22,000/-`), category hints, and manual fallback.
+- `core/ajax.php` `action=ocr_scan` endpoint (auth + CSRF + image validation) and live photo preview / `"Scan Phone from Signboard"` AJAX auto-fill in `assets/script.js`.
+- `core/functions.php` upload & smart duplicate helpers (`validate_uploaded_image`, `save_uploaded_image`, `save_listing_or_auto_merge`) that merge photos by phone + area and auto-restore `grayed_out` listings back to `active`.
 - `index.php` Idealista-inspired two-column browse page with map-free cascading filters (`Country -> Division -> City -> Area`), quick category tabs, rent/bedroom/keyword filters, grayed-out archive toggle, sorting, SVG photo fallback, and horizontal listing cards.
 - `details.php` full signboard details page with location breadcrumb, archived status banner, interactive photo gallery/thumbnails, structured specs grid, open Team-Up previews, and AJAX phone reveal.
 - `core/ajax.php` JSON handlers for `action=locations` and `action=reveal_phone` (`phone_views` counter + `tel:` link).
@@ -17,8 +21,8 @@ All notable project changes for **HouseRent (`houserent.app`)** are tracked here
 - `docs/ChangeLog.md` to track changes across sprints.
 
 ### Updated
-- `assets/style.css` with Microsoft 365 Light Fluent browse topbar, category pills, horizontal listing cards, mobile drawer styles, and `details.php` gallery/specs/Team-Up layout rules.
-- `docs/backlog.md` marking Sprint 2 and Sprint 3 tasks complete.
+- `assets/style.css` with Microsoft 365 Light Fluent browse topbar, category pills, horizontal listing cards, mobile drawer styles, `details.php` gallery/specs/Team-Up layout, and `post_tolet.php` upload/OCR styles.
+- `docs/backlog.md` marking Sprint 2, Sprint 3, and Sprint 4 tasks complete.
 
 ### Removed
 - `dev.bat` and `run.ps1` to keep only the single `start` file in the project root.

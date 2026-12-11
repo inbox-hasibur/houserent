@@ -37,10 +37,10 @@
 - [x] Build `details.php` displaying signboard + building/room photo gallery, specs, location breadcrumb, and AJAX **"View Phone / Call"** reveal button.
 
 ### Sprint 4 — Crowdsourced To-Let Upload, OCR & Smart Auto-Merge (Weeks 7–8)
-- [ ] Build `post_tolet.php` upload form with cascading locations, category selector (incl. Sublet & Godown Sublet), mandatory signboard photo, optional building/room photos, and secure image validation (`jpg/png/webp`, max size).
-- [ ] Implement `core/ocr.php` (lightweight PHP cURL OCR phone-number extractor + regex Bangladesh/international phone parser + graceful manual input fallback).
-- [ ] Wire live photo preview + `"Scan Phone from Signboard"` AJAX button (`core/ajax.php?action=ocr_scan`) in `assets/script.js`.
-- [ ] Implement duplicate phone + area detection in `core/functions.php`: automatically merge newly uploaded photos/details into matching `grayed_out` listings and reactivate them to `active`.
+- [x] Build `post_tolet.php` upload form with cascading locations, category selector (incl. Sublet & Godown Sublet), mandatory signboard photo, optional building/room photos, and secure image validation (`jpg/png/webp`, max size).
+- [x] Implement `core/ocr.php` (lightweight PHP cURL OCR phone-number extractor + regex Bangladesh/international phone parser + graceful manual input fallback).
+- [x] Wire live photo preview + `"Scan Phone from Signboard"` AJAX button (`core/ajax.php?action=ocr_scan`) in `assets/script.js`.
+- [x] Implement duplicate phone + area detection in `core/functions.php`: automatically merge newly uploaded photos/details into matching `grayed_out` listings and reactivate them to `active`.
 
 ### Sprint 5 — Grayed-Out Archive Lifecycle & Co-Tenant Team-Up (Weeks 9–10)
 - [ ] Implement **"Mark as Rented"** action via `core/ajax.php` (`action=mark_rented`) storing reports in `status_reports` and transitioning listings to `grayed_out` with `marked_rented_at`.
