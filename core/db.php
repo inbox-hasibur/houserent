@@ -1,6 +1,6 @@
 <?php
 /**
- * HouseRent — Database Connection (PDO MySQL)
+ * HouseRent - Database Connection (PDO MySQL)
  *
  * Purpose:
  *   Loads optional local overrides from core/local_config.php (git-ignored)
@@ -72,7 +72,7 @@ function get_db(): PDO
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Database Setup Required — HouseRent</title>
+    <title>Database Setup Required - HouseRent</title>
     <style>
         body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #FAFAFC; color: #1B1F23; display: grid; place-items: center; min-height: 100vh; padding: 24px; }
         .setup-card { max-width: 540px; width: 100%; background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 10px; padding: 28px; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05); }

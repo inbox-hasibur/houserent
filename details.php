@@ -1,26 +1,27 @@
 <?php
 /**
- * HouseRent — To-Let Signboard Details Page
+ * HouseRent - To-Let Signboard Details, Archive Lifecycle & Co-Tenant Team-Up
  *
- * Displays signboard/property gallery, full location breadcrumb, archived status strip,
- * structured specs, AJAX "View Phone / Call" reveal, and seeded Team-Up previews.
+ * Displays signboard/property gallery, location breadcrumb, archived status strip,
+ * structured specs, AJAX phone reveal, Mark Rented / Report Vacant Again actions,
+ * and interactive Co-Tenant Team-Up group creation & join request management.
  */
 
 require_once __DIR__ . '/core/db.php';
 require_once __DIR__ . '/core/functions.php';
 
 /**
- * Formats currency consistently with index.php.
+ * Formats monthly rent and deposit in Bangladeshi Taka.
  */
-function format_detail_rent(int $amount, string $countryName): string
+function format_detail_rent(int $amount): string
 {
-    $symbol = ($countryName === 'Spain') ? '€' : '৳';
-    return $symbol . number_format($amount);
+    return '৳' . number_format($amount);
 }
 
-$pdo       = get_db();
-$listingId = max(0, (int) ($_GET['id'] ?? 0));
-$listing   = null;
+$pdo         = get_db();
+$currentUser = current_user();
+$listingId   = max(0, (int) ($_GET['id'] ?? 0));
+$listing     = null;
 
 if ($listingId > 0) {
     $stmt = $pdo->prepare(
@@ -58,7 +59,7 @@ if (!$listing) {
     exit;
 }
 
-// Fetch listing photos and retain only images physically present on disk
+// Fetch listing photos and keep only files physically present on disk
 $imgStmt = $pdo->prepare(
     "SELECT id, image_path, image_type
      FROM listing_images
@@ -77,16 +78,44 @@ foreach ($allImages as $img) {
     }
 }
 
-// Fetch open Co-Tenant Team-Up groups for this listing
+// Check whether the logged-in user already has a pending vacant-again report
+$hasPendingVacantReport = false;
+if ($currentUser !== null && $listing['status'] === 'grayed_out') {
+    $vacStmt = $pdo->prepare(
+        "SELECT id
+         FROM status_reports
+         WHERE listing_id = ? AND user_id = ? AND report_type = 'vacant_again' AND status = 'pending'
+         LIMIT 1"
+    );
+    $vacStmt->execute([$listingId, $currentUser['id']]);
+    $hasPendingVacantReport = (bool) $vacStmt->fetch();
+}
+
+// Fetch open and filled Co-Tenant Team-Up groups plus their join requests
 $teamStmt = $pdo->prepare(
     "SELECT t.*, u.name AS organizer_name
      FROM team_ups t
      INNER JOIN users u ON u.id = t.user_id
-     WHERE t.listing_id = ? AND t.status = 'open'
-     ORDER BY t.id DESC"
+     WHERE t.listing_id = ? AND t.status IN ('open', 'filled')
+     ORDER BY CASE t.status WHEN 'open' THEN 0 ELSE 1 END, t.id DESC"
 );
 $teamStmt->execute([$listingId]);
 $teamUps = $teamStmt->fetchAll();
+
+$requestsByTeamUp = [];
+if (!empty($teamUps)) {
+    $reqStmt = $pdo->prepare(
+        'SELECT r.*, u.name AS requester_name
+         FROM team_up_requests r
+         INNER JOIN users u ON u.id = r.user_id
+         WHERE r.team_up_id = ?
+         ORDER BY r.id DESC'
+    );
+    foreach ($teamUps as $tu) {
+        $reqStmt->execute([(int) $tu['id']]);
+        $requestsByTeamUp[(int) $tu['id']] = $reqStmt->fetchAll();
+    }
+}
 
 $isGrayed = ($listing['status'] === 'grayed_out');
 $catClass = match ($listing['category']) {
@@ -94,6 +123,7 @@ $catClass = match ($listing['category']) {
     'room_sublet'   => 'pill-sublet',
     default         => 'pill-grayed',
 };
+$csrfToken = csrf_token();
 
 render_header((string) $listing['title']);
 ?>
@@ -112,7 +142,7 @@ render_header((string) $listing['title']);
 
 <?php if ($isGrayed): ?>
     <div class="alert alert-info" role="status">
-        This listing was marked rented <?= e(time_ago($listing['marked_rented_at'] ?: $listing['last_seen_at'])) ?> — you can still call the landlord to check upcoming availability.
+        This listing was marked rented <?= e(time_ago($listing['marked_rented_at'] ?: $listing['last_seen_at'])) ?>. You can still call the landlord to check upcoming availability or report if it is vacant again.
     </div>
 <?php endif; ?>
 
@@ -168,18 +198,18 @@ render_header((string) $listing['title']);
 
             <h1 style="font-size:23px; margin-bottom:6px;"><?= e($listing['title']) ?></h1>
             <p class="listing-location" style="margin-bottom:14px;">
-                <?= e($listing['address_line'] . ' • ' . $listing['area_name'] . ', ' . $listing['city_name'] . ', ' . $listing['country_name']) ?>
+                <?= e($listing['address_line'] . ', ' . $listing['area_name'] . ', ' . $listing['city_name'] . ', ' . $listing['division_name']) ?>
             </p>
 
             <div class="specs-grid">
                 <div class="spec-item">
                     <div class="spec-label">Monthly Rent</div>
-                    <div class="spec-value"><?= e(format_detail_rent((int) $listing['monthly_rent'], (string) $listing['country_name'])) ?></div>
+                    <div class="spec-value"><?= e(format_detail_rent((int) $listing['monthly_rent'])) ?></div>
                 </div>
                 <div class="spec-item">
                     <div class="spec-label">Advance Deposit</div>
                     <div class="spec-value">
-                        <?= (int) $listing['advance_deposit'] > 0 ? e(format_detail_rent((int) $listing['advance_deposit'], (string) $listing['country_name'])) : 'Negotiable' ?>
+                        <?= (int) $listing['advance_deposit'] > 0 ? e(format_detail_rent((int) $listing['advance_deposit'])) : 'Negotiable' ?>
                     </div>
                 </div>
                 <div class="spec-item">
@@ -210,35 +240,188 @@ render_header((string) $listing['title']);
             </p>
         </div>
 
-        <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-                <h2 style="font-size:17px;">Co-Tenant Team-Up</h2>
-                <span class="pill pill-sublet">Sprint 5 Interactive</span>
+        <div class="card" id="team-up">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+                <div>
+                    <h2 style="font-size:17px;">Co-Tenant Team-Up</h2>
+                    <p style="font-size:13px; color:var(--text-muted);">Split rent with verified co-tenants looking at this same unit.</p>
+                </div>
+                <span class="pill pill-sublet"><?= count($teamUps) ?> Group(s)</span>
             </div>
+
+            <div class="alert alert-info" data-teamup-global-status hidden role="status"></div>
 
             <?php if (empty($teamUps)): ?>
                 <p style="font-size:14px; color:var(--text-muted);">
-                    No open Co-Tenant Team-Up groups on this listing yet. Creating and joining rent-splitting groups arrives in Sprint 5.
+                    No Co-Tenant Team-Up groups on this listing yet.
                 </p>
             <?php else: ?>
                 <?php foreach ($teamUps as $tu): ?>
+                    <?php
+                    $tuId        = (int) $tu['id'];
+                    $isOrganizer = ($currentUser !== null && $currentUser['id'] === (int) $tu['user_id']);
+                    $tuRequests  = $requestsByTeamUp[$tuId] ?? [];
+                    $myRequest   = null;
+
+                    if ($currentUser !== null && !$isOrganizer) {
+                        foreach ($tuRequests as $req) {
+                            if ((int) $req['user_id'] === $currentUser['id']) {
+                                $myRequest = $req;
+                                break;
+                            }
+                        }
+                    }
+                    ?>
                     <div class="teamup-card">
                         <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
                             <strong>Organized by <?= e($tu['organizer_name']) ?></strong>
-                            <span class="pill pill-active">
-                                <?= (int) $tu['slots_filled'] ?> / <?= (int) $tu['slots_needed'] ?> slots filled
+                            <span class="pill <?= $tu['status'] === 'open' ? 'pill-active' : 'pill-grayed' ?>">
+                                <?= (int) $tu['slots_filled'] ?> / <?= (int) $tu['slots_needed'] ?> slots filled (<?= e(ucfirst((string) $tu['status'])) ?>)
                             </span>
                         </div>
+
                         <div style="font-size:13.5px; margin-bottom:4px;">
-                            Est. split: <strong><?= e(format_detail_rent((int) $tu['rent_per_person'], (string) $listing['country_name'])) ?> / person</strong>
+                            Est. split: <strong><?= e(format_detail_rent((int) $tu['rent_per_person'])) ?> / person</strong>
                             &bull; Move-in: <?= e($tu['move_in_month']) ?>
                         </div>
+
                         <?php if (trim((string) $tu['note']) !== ''): ?>
-                            <p style="font-size:13px; color:var(--text-muted);"><?= e($tu['note']) ?></p>
+                            <p style="font-size:13px; color:var(--text-muted); margin-bottom:8px;"><?= e($tu['note']) ?></p>
+                        <?php endif; ?>
+
+                        <?php if ($isOrganizer): ?>
+                            <div class="teamup-requests-list">
+                                <strong style="font-size:13px;">Join Requests (<?= count($tuRequests) ?>)</strong>
+                                <?php if (empty($tuRequests)): ?>
+                                    <p style="font-size:12.5px; color:var(--text-muted);">No co-tenant requests yet.</p>
+                                <?php else: ?>
+                                    <?php foreach ($tuRequests as $req): ?>
+                                        <div class="teamup-request-row">
+                                            <div>
+                                                <strong><?= e($req['requester_name']) ?></strong>
+                                                &bull; <span><?= e($req['contact_phone']) ?></span>
+                                                <?php if (trim((string) $req['message']) !== ''): ?>
+                                                    <div style="color:var(--text-muted); margin-top:2px;"><?= e($req['message']) ?></div>
+                                                <?php endif; ?>
+                                            </div>
+                                            <div style="display:flex; align-items:center; gap:6px;">
+                                                <?php if ($req['status'] === 'pending' && $tu['status'] === 'open'): ?>
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-primary btn-sm"
+                                                        data-teamup-respond
+                                                        data-request-id="<?= (int) $req['id'] ?>"
+                                                        data-decision="accepted"
+                                                        data-csrf="<?= e($csrfToken) ?>"
+                                                        data-ajax-url="core/ajax.php"
+                                                    >
+                                                        Accept
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        class="btn btn-danger-ghost btn-sm"
+                                                        data-teamup-respond
+                                                        data-request-id="<?= (int) $req['id'] ?>"
+                                                        data-decision="declined"
+                                                        data-csrf="<?= e($csrfToken) ?>"
+                                                        data-ajax-url="core/ajax.php"
+                                                    >
+                                                        Decline
+                                                    </button>
+                                                <?php else: ?>
+                                                    <span class="pill <?= $req['status'] === 'accepted' ? 'pill-active' : 'pill-grayed' ?>">
+                                                        <?= e(ucfirst((string) $req['status'])) ?>
+                                                    </span>
+                                                <?php endif; ?>
+                                            </div>
+                                        </div>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
+                            </div>
+                        <?php elseif ($currentUser !== null): ?>
+                            <?php if ($myRequest !== null): ?>
+                                <div style="margin-top:8px;">
+                                    <?php if ($myRequest['status'] === 'accepted'): ?>
+                                        <span class="pill pill-active">Accepted! Organizer phone: <?= e($tu['contact_phone']) ?></span>
+                                    <?php elseif ($myRequest['status'] === 'pending'): ?>
+                                        <span class="pill pill-sublet">Join request sent (Pending organizer review)</span>
+                                    <?php else: ?>
+                                        <span class="pill pill-grayed">Join request declined</span>
+                                    <?php endif; ?>
+                                </div>
+                            <?php elseif ($tu['status'] === 'open' && (int) $tu['slots_filled'] < (int) $tu['slots_needed']): ?>
+                                <form class="teamup-requests-list" data-teamup-form data-ajax-url="core/ajax.php">
+                                    <input type="hidden" name="action" value="teamup_join">
+                                    <input type="hidden" name="team_up_id" value="<?= $tuId ?>">
+                                    <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+
+                                    <div class="alert alert-info" data-form-status hidden role="status"></div>
+
+                                    <div class="form-row">
+                                        <input class="input" type="text" name="contact_phone" required placeholder="Your phone (e.g. 01711000003)">
+                                        <input class="input" type="text" name="message" maxlength="255" placeholder="Short intro (job, semester, budget)">
+                                    </div>
+                                    <div>
+                                        <button type="submit" class="btn btn-secondary btn-sm">Request to Join Team-Up</button>
+                                    </div>
+                                </form>
+                            <?php endif; ?>
+                        <?php elseif ($tu['status'] === 'open'): ?>
+                            <div style="margin-top:8px;">
+                                <a href="login.php" class="btn btn-secondary btn-sm">Sign in to Request Joining</a>
+                            </div>
                         <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
-                <p class="form-hint" style="margin-top:10px;">Sending join requests &amp; managing slots will go live in Sprint 5.</p>
+            <?php endif; ?>
+
+            <?php if (!$isGrayed): ?>
+                <div class="teamup-form-box">
+                    <h3 style="font-size:15px; margin-bottom:8px;">Start a New Co-Tenant Team-Up</h3>
+                    <?php if ($currentUser !== null): ?>
+                        <form data-teamup-form data-ajax-url="core/ajax.php">
+                            <input type="hidden" name="action" value="teamup_create">
+                            <input type="hidden" name="listing_id" value="<?= $listingId ?>">
+                            <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+
+                            <div class="alert alert-info" data-form-status hidden role="status"></div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="label" for="tu_slots">Total People Needed</label>
+                                    <input class="input" type="number" min="2" max="10" id="tu_slots" name="slots_needed" value="2" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="label" for="tu_rent">Rent Split Per Person (BDT)</label>
+                                    <input class="input" type="number" min="1" id="tu_rent" name="rent_per_person" value="<?= max(1, (int) floor((int) $listing['monthly_rent'] / 2)) ?>" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="label" for="tu_month">Target Move-In Month</label>
+                                    <input class="input" type="text" id="tu_month" name="move_in_month" value="Next Month" required maxlength="40">
+                                </div>
+                                <div class="form-group">
+                                    <label class="label" for="tu_phone">Your Contact Phone</label>
+                                    <input class="input" type="text" id="tu_phone" name="contact_phone" required placeholder="e.g. 01711-000003">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="label" for="tu_note">Preference / Note (Optional)</label>
+                                <input class="input" type="text" id="tu_note" name="note" maxlength="255" placeholder="e.g. Looking for 1 quiet university student or software intern">
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-sm">Create Team-Up Group</button>
+                        </form>
+                    <?php else: ?>
+                        <p style="font-size:13.5px; color:var(--text-muted); margin-bottom:10px;">
+                            Want to split this rental with another house hunter? Sign in to create a Team-Up group.
+                        </p>
+                        <a href="login.php" class="btn btn-secondary btn-sm">Sign In to Start Team-Up</a>
+                    <?php endif; ?>
+                </div>
             <?php endif; ?>
         </div>
     </div>
@@ -246,11 +429,11 @@ render_header((string) $listing['title']);
     <aside class="details-aside">
         <div class="card">
             <div class="listing-price" style="font-size:24px;">
-                <?= e(format_detail_rent((int) $listing['monthly_rent'], (string) $listing['country_name'])) ?>
+                <?= e(format_detail_rent((int) $listing['monthly_rent'])) ?>
                 <span>/ month</span>
             </div>
             <p class="form-hint" style="margin-bottom:14px;">
-                Advance: <?= (int) $listing['advance_deposit'] > 0 ? e(format_detail_rent((int) $listing['advance_deposit'], (string) $listing['country_name'])) : 'Negotiable' ?>
+                Advance: <?= (int) $listing['advance_deposit'] > 0 ? e(format_detail_rent((int) $listing['advance_deposit'])) : 'Negotiable' ?>
             </p>
 
             <button
@@ -271,10 +454,61 @@ render_header((string) $listing['title']);
         </div>
 
         <div class="card">
-            <h3 style="font-size:15px; margin-bottom:6px;">Status Reporting (Mark Rented / Vacant Again)</h3>
-            <p style="font-size:13px; color:var(--text-muted);">
-                Community status reporting to move rented flats into the grayed-out archive or flag newly vacant units will be enabled in Sprint 5.
-            </p>
+            <h3 style="font-size:15px; margin-bottom:8px;">Vacancy Status &amp; Archive</h3>
+
+            <?php if (!$isGrayed): ?>
+                <?php if ($currentUser !== null): ?>
+                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+                        Called the landlord and heard it is already rented? Move it to the grayed-out archive so others do not waste time.
+                    </p>
+                    <form data-status-form data-ajax-url="core/ajax.php">
+                        <input type="hidden" name="action" value="mark_rented">
+                        <input type="hidden" name="listing_id" value="<?= $listingId ?>">
+                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+
+                        <div class="alert alert-info" data-form-status hidden role="status"></div>
+
+                        <div class="form-group">
+                            <input class="input" type="text" name="note" maxlength="255" placeholder="Optional note (e.g. Rented yesterday)">
+                        </div>
+                        <button type="submit" class="btn btn-danger-ghost btn-block btn-sm">Mark as Rented</button>
+                    </form>
+                <?php else: ?>
+                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+                        Already rented? Sign in to mark this unit rented and archive it cleanly.
+                    </p>
+                    <a href="login.php" class="btn btn-secondary btn-block btn-sm">Sign In to Report Status</a>
+                <?php endif; ?>
+            <?php else: ?>
+                <?php if ($hasPendingVacantReport): ?>
+                    <div class="alert alert-info" style="margin-bottom:10px;">
+                        Your "Vacant Again" report is pending admin review.
+                    </div>
+                <?php elseif ($currentUser !== null): ?>
+                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+                        Saw the To-Let signboard back on the gate or confirmed it is open again? Report it for restoration review.
+                    </p>
+                    <form data-status-form data-ajax-url="core/ajax.php" style="margin-bottom:10px;">
+                        <input type="hidden" name="action" value="report_vacant">
+                        <input type="hidden" name="listing_id" value="<?= $listingId ?>">
+                        <input type="hidden" name="csrf_token" value="<?= e($csrfToken) ?>">
+
+                        <div class="alert alert-info" data-form-status hidden role="status"></div>
+
+                        <div class="form-group">
+                            <input class="input" type="text" name="note" maxlength="255" placeholder="Optional note (e.g. Gate To-Let seen today)">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block btn-sm">Report Vacant Again</button>
+                    </form>
+                <?php else: ?>
+                    <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+                        Sign in to report this archived listing vacant again.
+                    </p>
+                    <a href="login.php" class="btn btn-secondary btn-block btn-sm" style="margin-bottom:10px;">Sign In to Report Vacant</a>
+                <?php endif; ?>
+
+                <a href="post_tolet.php" class="btn btn-secondary btn-block btn-sm">Upload Fresh To-Let Photo (Auto-Restore)</a>
+            <?php endif; ?>
         </div>
 
         <a href="index.php" class="btn btn-secondary btn-block">Back to Browse</a>

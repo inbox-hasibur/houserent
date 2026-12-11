@@ -1,14 +1,12 @@
 # HouseRent (`houserent.app`)
 
-> **Digitizing the offline 70%+ To-Let signboard market through crowdsourced signboard photography, smart OCR auto-fill, and a clean map-free cascading search.**
-
----
+> Digitizing the offline 70%+ To-Let signboard market through crowdsourced signboard photography, smart OCR auto-fill, and a clean map-free cascading search.
 
 ## The Problem
 
-In major South Asian cities (such as Dhaka), **over 70% of affordable rentals never appear on online portals**—they are advertised only via paper or metal **"To-Let" signboards** taped to gates, walls, and utility poles. House hunters waste days walking neighborhood lanes, while online platforms recycle outdated broker listings.
+In major South Asian cities (such as Dhaka), **over 70% of affordable rentals never appear on online portals**. They are advertised only via paper or metal **"To-Let" signboards** taped to gates, walls, and utility poles. House hunters waste days walking neighborhood lanes, while online platforms recycle outdated broker listings.
 
-## Key Features & Wow Factors
+## Key Features
 
 - **Crowdsourced To-Let Signboards + OCR Auto-Fill:** Snap a photo of any street To-Let signboard; optical character recognition (`core/ocr.php`) extracts phone numbers, rent amounts, and key notes to pre-fill the listing form.
 - **Auto-Merge & Auto-Restore:** Duplicate signboard uploads for the same phone number and location merge cleanly, and historical vacancies automatically **auto-restore** to active status if a new signboard sighting is reported.
@@ -16,16 +14,16 @@ In major South Asian cities (such as Dhaka), **over 70% of affordable rentals ne
 - **Room & Godown ("Gudam") Sublets:** Dedicated support not only for full flats, but also single rooms, mess seats, and storage/godown ("Gudam") sublets.
 - **Co-Tenant Team-Up:** Renters looking to split a larger apartment or share rent can team up directly on a listing.
 - **Contributor Points Wallet:** Community scouts earn points for verified signboard uploads and status updates, redeemable via a transparent points wallet (`wallet.php`).
-- **Map-Free Cascading Location Search:** Inspired by Idealista's crisp hierarchy—fast, zero-lag cascading filters (**Division / City → Area → Sub-Area / Road**) without heavy map API fees.
+- **Map-Free Cascading Location Search:** Inspired by Idealista's crisp hierarchy, delivering fast cascading filters (**Country -> Division -> District/City -> Area/Upazila/Thana**) covering all 8 Divisions and 64 Districts of Bangladesh without heavy map API fees.
 
 ## Tech Stack
 
 | Layer | Technology |
 | :--- | :--- |
 | **Frontend** | HTML5, CSS3, Vanilla JavaScript (Fetch API) |
-| **Backend** | PHP 8+ (PDO prepared statements, procedural/clean flat files) |
+| **Backend** | PHP 8+ (PDO prepared statements, procedural flat files) |
 | **Database** | MySQL / MariaDB |
-| **OCR Engine** | Tesseract OCR / OCR API integration (`core/ocr.php`) |
+| **OCR Engine** | OCR.space API integration (`core/ocr.php`) with manual fallback |
 
 ## Project Structure
 
@@ -36,7 +34,7 @@ houserent/
 ├── README.md
 ├── start                  # One-command local dev launcher (`php start`)
 ├── index.php              # Home & map-free cascading search + active/archived listings
-├── details.php            # Signboard details, archive history & co-tenant team-up
+├── details.php            # Signboard details, archive lifecycle & co-tenant team-up
 ├── post_tolet.php         # Upload To-Let signboard photo with OCR auto-fill
 ├── login.php              # User authentication
 ├── register.php           # New hunter / scout registration
@@ -44,23 +42,23 @@ houserent/
 ├── wallet.php             # Contributor points balance & payout requests
 ├── admin/
 │   ├── index.php          # Moderation queue, signboard approval & payout reviews
-│   └── locations.php      # Manage cascading Cities, Areas & Sub-Areas
+│   └── locations.php      # Manage cascading Divisions, Districts/Cities & Areas
 ├── core/
 │   ├── db.php             # PDO MySQL database connection
-│   ├── functions.php      # Shared helpers, escaping, auth & point utilities
+│   ├── functions.php      # Shared helpers, escaping, auth, upload & merge utilities
 │   ├── ocr.php            # OCR extraction & phone/rent parser
 │   ├── ajax.php           # JSON endpoints for cascading dropdowns & live actions
-│   └── database.sql       # MySQL schema & seed locations
+│   └── database.sql       # MySQL schema & Bangladesh 8-division location seeds
 ├── assets/
-│   ├── style.css          # Theme tokens, reset & Idealista-inspired responsive UI
-│   ├── script.js          # Cascading location selects, OCR preview & UI helpers
+│   ├── style.css          # Microsoft 365 Light Fluent minimal white responsive UI
+│   ├── script.js          # Cascading selects, OCR preview, archive & Team-Up handlers
 │   └── uploads/
 │       └── .gitkeep       # Stores uploaded To-Let signboard photos
 └── docs/
     ├── ChangeLog.md       # Project changelog across sprints
     ├── about_project.md   # Architecture, database overview & UI philosophy
     ├── srs.md             # Full Software Requirements Specification
-    └── backlog.md         # 14-week Sprint 1–7 checklist & icebox
+    └── backlog.md         # 14-week Sprint 1 to 7 checklist & icebox
 ```
 
 ## Local Setup (XAMPP / Laragon)

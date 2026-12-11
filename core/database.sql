@@ -1,5 +1,5 @@
 -- ============================================================================
--- HouseRent (houserent.app) — MySQL Database Schema & Realistic Demo Seed Data
+-- HouseRent (houserent.app) - MySQL Database Schema & Bangladesh Seed Data
 -- ============================================================================
 
 CREATE DATABASE IF NOT EXISTS houserent
@@ -39,7 +39,7 @@ CREATE TABLE users (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------------------------
--- 2. Cascading Locations (Country -> Division -> City -> Area)
+-- 2. Cascading Locations (Country -> Division -> District/City -> Area/Upazila)
 -- ----------------------------------------------------------------------------
 CREATE TABLE locations (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -197,7 +197,7 @@ INSERT INTO users (id, name, email, phone, password_hash, role, points_balance, 
 (3, 'Nadia Hunter', 'hunter@houserent.app', '01711000003', '$2y$10$KAVPwk4kpTQNNhw840xjc.Yo.5BZ0ZkQFrWMN2UvjFeMhM/PyWm0G', 'user', 0, NULL);
 
 -- ============================================================================
--- Seed Data: Cascading Locations (Bangladesh + Spain)
+-- Seed Data: Official Bangladesh Divisions, Districts/Cities & Areas/Upazilas
 -- ============================================================================
 INSERT INTO locations (id, parent_id, level, name) VALUES
 (1,  NULL, 'country',  'Bangladesh'),
@@ -213,15 +213,554 @@ INSERT INTO locations (id, parent_id, level, name) VALUES
 (11, 1,    'division', 'Chattogram Division'),
 (12, 11,   'city',     'Chattogram City'),
 (13, 12,   'area',     'Agrabad'),
-(14, 12,   'area',     'Nasirabad'),
-(15, NULL, 'country',  'Spain'),
-(16, 15,   'division', 'Catalonia'),
-(17, 16,   'city',     'Barcelona'),
-(18, 17,   'area',     'Eixample'),
-(19, 17,   'area',     'Sant Gervasi');
+(14, 12,   'area',     'Nasirabad');
+
+-- Additional Dhaka City Metro Thanas & Areas
+INSERT INTO locations (parent_id, level, name) VALUES
+(3, 'area', 'Adabor'),
+(3, 'area', 'Azimpur'),
+(3, 'area', 'Banasree'),
+(3, 'area', 'Baridhara'),
+(3, 'area', 'Basabo'),
+(3, 'area', 'Bashundhara R/A'),
+(3, 'area', 'Cantonment'),
+(3, 'area', 'Dakshinkhan'),
+(3, 'area', 'Demra'),
+(3, 'area', 'Farmgate'),
+(3, 'area', 'Gulshan 1'),
+(3, 'area', 'Gulshan 2'),
+(3, 'area', 'Hazaribagh'),
+(3, 'area', 'Jatrabari'),
+(3, 'area', 'Kafrul'),
+(3, 'area', 'Kallyanpur'),
+(3, 'area', 'Kamrangirchar'),
+(3, 'area', 'Khilgaon'),
+(3, 'area', 'Khilkhet'),
+(3, 'area', 'Lalbagh'),
+(3, 'area', 'Lalmatia'),
+(3, 'area', 'Malibagh'),
+(3, 'area', 'Middle Badda'),
+(3, 'area', 'Mirpur 1'),
+(3, 'area', 'Mirpur 2'),
+(3, 'area', 'Mirpur 10'),
+(3, 'area', 'Mirpur 12'),
+(3, 'area', 'Moghbazar'),
+(3, 'area', 'Mohakhali'),
+(3, 'area', 'Motijheel'),
+(3, 'area', 'Mugda'),
+(3, 'area', 'New Market'),
+(3, 'area', 'Niketan'),
+(3, 'area', 'Nikunja'),
+(3, 'area', 'Pallabi'),
+(3, 'area', 'Paltan'),
+(3, 'area', 'Panthapath'),
+(3, 'area', 'Rampura'),
+(3, 'area', 'Shahbagh'),
+(3, 'area', 'Shyamoli'),
+(3, 'area', 'Tejgaon'),
+(3, 'area', 'Uttarkhan'),
+(3, 'area', 'Wari');
+
+-- Remaining 13 Districts of Dhaka Division
+INSERT INTO locations (parent_id, level, name) VALUES (2, 'city', 'Dhaka District (Upazilas)');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Ashulia'), (@c, 'area', 'Dhamrai'), (@c, 'area', 'Dohar'),
+(@c, 'area', 'Keraniganj'), (@c, 'area', 'Nawabganj'), (@c, 'area', 'Savar');
+
+INSERT INTO locations (parent_id, level, name) VALUES (2, 'city', 'Gazipur');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Gazipur Sadar'), (@c, 'area', 'Joydebpur'), (@c, 'area', 'Kaliakair'),
+(@c, 'area', 'Kaliganj'), (@c, 'area', 'Kapasia'), (@c, 'area', 'Sreepur'), (@c, 'area', 'Tongi');
+
+INSERT INTO locations (parent_id, level, name) VALUES (2, 'city', 'Narayanganj');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Araihazar'), (@c, 'area', 'Bandar'), (@c, 'area', 'Chashara'),
+(@c, 'area', 'Fatullah'), (@c, 'area', 'Narayanganj Sadar'), (@c, 'area', 'Rupganj'),
+(@c, 'area', 'Siddhirganj'), (@c, 'area', 'Sonargaon');
+
+INSERT INTO locations (parent_id, level, name) VALUES (2, 'city', 'Narsingdi');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Belabo'), (@c, 'area', 'Monohardi'), (@c, 'area', 'Narsingdi Sadar'),
+(@c, 'area', 'Palash'), (@c, 'area', 'Raipura'), (@c, 'area', 'Shibpur');
+
+INSERT INTO locations (parent_id, level, name) VALUES (2, 'city', 'Tangail');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Basail'), (@c, 'area', 'Bhuapur'), (@c, 'area', 'Delduar'),
+(@c, 'area', 'Ghatail'), (@c, 'area', 'Gopalpur'), (@c, 'area', 'Kalihati'),
+(@c, 'area', 'Madhupur'), (@c, 'area', 'Mirzapur'), (@c, 'area', 'Nagarpur'),
+(@c, 'area', 'Sakhipur'), (@c, 'area', 'Tangail Sadar');
+
+INSERT INTO locations (parent_id, level, name) VALUES (2, 'city', 'Manikganj');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Daulatpur'), (@c, 'area', 'Ghior'), (@c, 'area', 'Harirampur'),
+(@c, 'area', 'Manikganj Sadar'), (@c, 'area', 'Saturia'), (@c, 'area', 'Shibalaya'), (@c, 'area', 'Singair');
+
+INSERT INTO locations (parent_id, level, name) VALUES (2, 'city', 'Munshiganj');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Gazaria'), (@c, 'area', 'Lohajang'), (@c, 'area', 'Munshiganj Sadar'),
+(@c, 'area', 'Sirajdikhan'), (@c, 'area', 'Sreenagar'), (@c, 'area', 'Tongibari');
+
+INSERT INTO locations (parent_id, level, name) VALUES (2, 'city', 'Kishoreganj');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Austagram'), (@c, 'area', 'Bajitpur'), (@c, 'area', 'Bhairab'),
+(@c, 'area', 'Hossainpur'), (@c, 'area', 'Itna'), (@c, 'area', 'Karimganj'),
+(@c, 'area', 'Katiadi'), (@c, 'area', 'Kishoreganj Sadar'), (@c, 'area', 'Kuliarchar'),
+(@c, 'area', 'Mithamain'), (@c, 'area', 'Nikli'), (@c, 'area', 'Pakundia'), (@c, 'area', 'Tarail');
+
+INSERT INTO locations (parent_id, level, name) VALUES (2, 'city', 'Faridpur');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Alfadanga'), (@c, 'area', 'Bhanga'), (@c, 'area', 'Boalmari'),
+(@c, 'area', 'Charbhadrasan'), (@c, 'area', 'Faridpur Sadar'), (@c, 'area', 'Madhukhali'),
+(@c, 'area', 'Nagarkanda'), (@c, 'area', 'Sadarpur'), (@c, 'area', 'Saltha');
+
+INSERT INTO locations (parent_id, level, name) VALUES (2, 'city', 'Gopalganj');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Gopalganj Sadar'), (@c, 'area', 'Kashiani'), (@c, 'area', 'Kotalipara'),
+(@c, 'area', 'Muksudpur'), (@c, 'area', 'Tungipara');
+
+INSERT INTO locations (parent_id, level, name) VALUES (2, 'city', 'Madaripur');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Kalkini'), (@c, 'area', 'Madaripur Sadar'), (@c, 'area', 'Rajoir'), (@c, 'area', 'Shibchar');
+
+INSERT INTO locations (parent_id, level, name) VALUES (2, 'city', 'Rajbari');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Baliakandi'), (@c, 'area', 'Goalanda'), (@c, 'area', 'Kalukhali'),
+(@c, 'area', 'Pangsha'), (@c, 'area', 'Rajbari Sadar');
+
+INSERT INTO locations (parent_id, level, name) VALUES (2, 'city', 'Shariatpur');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Bhedarganj'), (@c, 'area', 'Damudya'), (@c, 'area', 'Gosairhat'),
+(@c, 'area', 'Naria'), (@c, 'area', 'Shariatpur Sadar'), (@c, 'area', 'Zajira');
+
+-- Additional Chattogram City Areas & All Remaining Districts of Chattogram Division
+INSERT INTO locations (parent_id, level, name) VALUES
+(12, 'area', 'Akbarshah'),
+(12, 'area', 'Bahaddarhat'),
+(12, 'area', 'Bakalia'),
+(12, 'area', 'Bayazid'),
+(12, 'area', 'Chandgaon'),
+(12, 'area', 'Chawkbazar'),
+(12, 'area', 'Double Mooring'),
+(12, 'area', 'EPZ'),
+(12, 'area', 'GEC Circle'),
+(12, 'area', 'Halishahar'),
+(12, 'area', 'Khulshi'),
+(12, 'area', 'Kotwali'),
+(12, 'area', 'Muradpur'),
+(12, 'area', 'Pahartali'),
+(12, 'area', 'Panchlaish'),
+(12, 'area', 'Patenga');
+
+INSERT INTO locations (parent_id, level, name) VALUES (11, 'city', 'Chattogram District (Upazilas)');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Anwara'), (@c, 'area', 'Banshkhali'), (@c, 'area', 'Boalkhali'),
+(@c, 'area', 'Chandanaish'), (@c, 'area', 'Fatikchhari'), (@c, 'area', 'Hathazari'),
+(@c, 'area', 'Karnaphuli'), (@c, 'area', 'Lohagara'), (@c, 'area', 'Mirsharai'),
+(@c, 'area', 'Patiya'), (@c, 'area', 'Rangunia'), (@c, 'area', 'Raozan'),
+(@c, 'area', 'Sandwip'), (@c, 'area', 'Satkania'), (@c, 'area', 'Sitakunda');
+
+INSERT INTO locations (parent_id, level, name) VALUES (11, 'city', "Cox's Bazar");
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Chakaria'), (@c, 'area', "Cox's Bazar Sadar"), (@c, 'area', 'Eidgaon'),
+(@c, 'area', 'Kolatoli'), (@c, 'area', 'Kutubdia'), (@c, 'area', 'Maheshkhali'),
+(@c, 'area', 'Pekua'), (@c, 'area', 'Ramu'), (@c, 'area', 'Teknaf'), (@c, 'area', 'Ukhiya');
+
+INSERT INTO locations (parent_id, level, name) VALUES (11, 'city', 'Cumilla');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Barura'), (@c, 'area', 'Brahmanpara'), (@c, 'area', 'Burichang'),
+(@c, 'area', 'Chandina'), (@c, 'area', 'Chauddagram'), (@c, 'area', 'Cumilla Sadar'),
+(@c, 'area', 'Cumilla Sadar Dakshin'), (@c, 'area', 'Daudkandi'), (@c, 'area', 'Debidwar'),
+(@c, 'area', 'Homna'), (@c, 'area', 'Kandirpar'), (@c, 'area', 'Kotbari'),
+(@c, 'area', 'Laksam'), (@c, 'area', 'Muradnagar'), (@c, 'area', 'Nangalkot');
+
+INSERT INTO locations (parent_id, level, name) VALUES (11, 'city', 'Feni');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Chhagalnaiya'), (@c, 'area', 'Daganbhuiyan'), (@c, 'area', 'Feni Sadar'),
+(@c, 'area', 'Fulgazi'), (@c, 'area', 'Parshuram'), (@c, 'area', 'Sonagazi');
+
+INSERT INTO locations (parent_id, level, name) VALUES (11, 'city', 'Brahmanbaria');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Akhaura'), (@c, 'area', 'Ashuganj'), (@c, 'area', 'Bancharampur'),
+(@c, 'area', 'Bijoynagar'), (@c, 'area', 'Brahmanbaria Sadar'), (@c, 'area', 'Kasba'),
+(@c, 'area', 'Nabinagar'), (@c, 'area', 'Nasirnagar'), (@c, 'area', 'Sarail');
+
+INSERT INTO locations (parent_id, level, name) VALUES (11, 'city', 'Noakhali');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Begumganj (Chowmuhani)'), (@c, 'area', 'Chatkhil'), (@c, 'area', 'Companiganj'),
+(@c, 'area', 'Hatiya'), (@c, 'area', 'Kabirhat'), (@c, 'area', 'Noakhali Sadar (Maijdee)'),
+(@c, 'area', 'Senbagh'), (@c, 'area', 'Sonaimuri'), (@c, 'area', 'Subarnachar');
+
+INSERT INTO locations (parent_id, level, name) VALUES (11, 'city', 'Chandpur');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Chandpur Sadar'), (@c, 'area', 'Faridganj'), (@c, 'area', 'Haimchar'),
+(@c, 'area', 'Hajiganj'), (@c, 'area', 'Kachua'), (@c, 'area', 'Matlab Dakshin'),
+(@c, 'area', 'Matlab Uttar'), (@c, 'area', 'Shahrasti');
+
+INSERT INTO locations (parent_id, level, name) VALUES (11, 'city', 'Lakshmipur');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Kamalnagar'), (@c, 'area', 'Lakshmipur Sadar'), (@c, 'area', 'Raipur'),
+(@c, 'area', 'Ramganj'), (@c, 'area', 'Ramgati');
+
+INSERT INTO locations (parent_id, level, name) VALUES (11, 'city', 'Rangamati');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Baghaichhari'), (@c, 'area', 'Barkal'), (@c, 'area', 'Kaptai'),
+(@c, 'area', 'Kawkhali'), (@c, 'area', 'Langadu'), (@c, 'area', 'Rangamati Sadar');
+
+INSERT INTO locations (parent_id, level, name) VALUES (11, 'city', 'Bandarban');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Alikadam'), (@c, 'area', 'Bandarban Sadar'), (@c, 'area', 'Lama'),
+(@c, 'area', 'Naikhongchhari'), (@c, 'area', 'Rowangchhari'), (@c, 'area', 'Ruma'), (@c, 'area', 'Thanchi');
+
+INSERT INTO locations (parent_id, level, name) VALUES (11, 'city', 'Khagrachhari');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Dighinala'), (@c, 'area', 'Khagrachhari Sadar'), (@c, 'area', 'Lakshmichhari'),
+(@c, 'area', 'Mahalchhari'), (@c, 'area', 'Manikchhari'), (@c, 'area', 'Matiranga'),
+(@c, 'area', 'Panchhari'), (@c, 'area', 'Ramgarh');
+
+-- Rajshahi Division (8 Districts + City)
+INSERT INTO locations (parent_id, level, name) VALUES (1, 'division', 'Rajshahi Division');
+SET @d = LAST_INSERT_ID();
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Rajshahi City');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Boalia'), (@c, 'area', 'Kazla'), (@c, 'area', 'Laxmipur'),
+(@c, 'area', 'Motihar'), (@c, 'area', 'Padma Residential'), (@c, 'area', 'Rajpara'),
+(@c, 'area', 'Shaheb Bazar'), (@c, 'area', 'Talaimari'), (@c, 'area', 'Uposhohor');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Rajshahi District (Upazilas)');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Bagha'), (@c, 'area', 'Bagmara'), (@c, 'area', 'Charghat'),
+(@c, 'area', 'Durgapur'), (@c, 'area', 'Godagari'), (@c, 'area', 'Mohanpur'),
+(@c, 'area', 'Paba'), (@c, 'area', 'Puthia'), (@c, 'area', 'Tanore');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Bogura');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Adamdighi'), (@c, 'area', 'Bogura Sadar'), (@c, 'area', 'Dhunat'),
+(@c, 'area', 'Dupchanchia'), (@c, 'area', 'Gabtali'), (@c, 'area', 'Kahaloo'),
+(@c, 'area', 'Satmatha'), (@c, 'area', 'Shajahanpur'), (@c, 'area', 'Sherpur'), (@c, 'area', 'Shibganj');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Pabna');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Atgharia'), (@c, 'area', 'Bera'), (@c, 'area', 'Bhangura'),
+(@c, 'area', 'Chatmohar'), (@c, 'area', 'Faridpur (Pabna)'), (@c, 'area', 'Ishwardi'),
+(@c, 'area', 'Pabna Sadar'), (@c, 'area', 'Santhia'), (@c, 'area', 'Sujanagar');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Sirajganj');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Belkuchi'), (@c, 'area', 'Chauhali'), (@c, 'area', 'Kamarkhanda'),
+(@c, 'area', 'Kazipur'), (@c, 'area', 'Raiganj'), (@c, 'area', 'Shahjadpur'),
+(@c, 'area', 'Sirajganj Sadar'), (@c, 'area', 'Tarash'), (@c, 'area', 'Ullapara');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Naogaon');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Atrai'), (@c, 'area', 'Badalgachhi'), (@c, 'area', 'Dhamoirhat'),
+(@c, 'area', 'Manda'), (@c, 'area', 'Mohadevpur'), (@c, 'area', 'Naogaon Sadar'),
+(@c, 'area', 'Niamatpur'), (@c, 'area', 'Patnitala'), (@c, 'area', 'Sapahar');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Natore');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Bagatipara'), (@c, 'area', 'Baraigram'), (@c, 'area', 'Gurudaspur'),
+(@c, 'area', 'Lalpur'), (@c, 'area', 'Naldanga'), (@c, 'area', 'Natore Sadar'), (@c, 'area', 'Singra');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Chapainawabganj');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Bholahat'), (@c, 'area', 'Chapainawabganj Sadar'), (@c, 'area', 'Gomastapur'),
+(@c, 'area', 'Nachole'), (@c, 'area', 'Shibganj');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Joypurhat');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Akkelpur'), (@c, 'area', 'Joypurhat Sadar'), (@c, 'area', 'Kalai'),
+(@c, 'area', 'Khetlal'), (@c, 'area', 'Panchbibi');
+
+-- Sylhet Division (4 Districts + City)
+INSERT INTO locations (parent_id, level, name) VALUES (1, 'division', 'Sylhet Division');
+SET @d = LAST_INSERT_ID();
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Sylhet City');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Akhalia'), (@c, 'area', 'Amberkhana'), (@c, 'area', 'Kumarpara'),
+(@c, 'area', 'Mirabazar'), (@c, 'area', 'Modina Market'), (@c, 'area', 'Shahjalal Uposhohor'),
+(@c, 'area', 'Shibgonj'), (@c, 'area', 'South Surma'), (@c, 'area', 'Subidbazar'),
+(@c, 'area', 'Tilagor'), (@c, 'area', 'Zindabazar');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Sylhet District (Upazilas)');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Balaganj'), (@c, 'area', 'Beanibazar'), (@c, 'area', 'Bishwanath'),
+(@c, 'area', 'Companiganj'), (@c, 'area', 'Dakshin Surma'), (@c, 'area', 'Fenchuganj'),
+(@c, 'area', 'Golapganj'), (@c, 'area', 'Gowainghat'), (@c, 'area', 'Jaintiapur'),
+(@c, 'area', 'Kanaighat'), (@c, 'area', 'Osmani Nagar'), (@c, 'area', 'Zakiganj');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Moulvibazar');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Barlekha'), (@c, 'area', 'Juri'), (@c, 'area', 'Kamalganj'),
+(@c, 'area', 'Kulaura'), (@c, 'area', 'Moulvibazar Sadar'), (@c, 'area', 'Rajnagar'), (@c, 'area', 'Sreemangal');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Habiganj');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Ajmiriganj'), (@c, 'area', 'Bahubal'), (@c, 'area', 'Baniachong'),
+(@c, 'area', 'Chunarughat'), (@c, 'area', 'Habiganj Sadar'), (@c, 'area', 'Lakhai'),
+(@c, 'area', 'Madhabpur'), (@c, 'area', 'Nabiganj'), (@c, 'area', 'Shaistaganj');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Sunamganj');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Bishwamvarpur'), (@c, 'area', 'Chhatak'), (@c, 'area', 'Derai'),
+(@c, 'area', 'Dharampasha'), (@c, 'area', 'Dowarabazar'), (@c, 'area', 'Jagannathpur'),
+(@c, 'area', 'Jamalganj'), (@c, 'area', 'Shalla'), (@c, 'area', 'Sunamganj Sadar'), (@c, 'area', 'Tahirpur');
+
+-- Khulna Division (10 Districts + City)
+INSERT INTO locations (parent_id, level, name) VALUES (1, 'division', 'Khulna Division');
+SET @d = LAST_INSERT_ID();
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Khulna City');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Boyra'), (@c, 'area', 'Daulatpur'), (@c, 'area', 'Gollamari'),
+(@c, 'area', 'Khalishpur'), (@c, 'area', 'Nirala'), (@c, 'area', 'Rupsha'),
+(@c, 'area', 'Shib Bari'), (@c, 'area', 'Sonadanga');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Khulna District (Upazilas)');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Batiaghata'), (@c, 'area', 'Dacope'), (@c, 'area', 'Dighalia'),
+(@c, 'area', 'Dumuria'), (@c, 'area', 'Koyra'), (@c, 'area', 'Paikgachha'),
+(@c, 'area', 'Phultala'), (@c, 'area', 'Terokhada');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Jashore');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Abhaynagar (Noapara)'), (@c, 'area', 'Bagherpara'), (@c, 'area', 'Benapole'),
+(@c, 'area', 'Chaugachha'), (@c, 'area', 'Jashore Sadar'), (@c, 'area', 'Jhikargachha'),
+(@c, 'area', 'Keshabpur'), (@c, 'area', 'Manirampur'), (@c, 'area', 'Sharsha');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Kushtia');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Bheramara'), (@c, 'area', 'Daulatpur (Kushtia)'), (@c, 'area', 'Khoksa'),
+(@c, 'area', 'Kumarkhali'), (@c, 'area', 'Kushtia Sadar'), (@c, 'area', 'Mirpur (Kushtia)');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Satkhira');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Assasuni'), (@c, 'area', 'Debhata'), (@c, 'area', 'Kalaroa'),
+(@c, 'area', 'Kaliganj'), (@c, 'area', 'Satkhira Sadar'), (@c, 'area', 'Shyamnagar'), (@c, 'area', 'Tala');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Bagerhat');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Bagerhat Sadar'), (@c, 'area', 'Chitalmari'), (@c, 'area', 'Fakirhat'),
+(@c, 'area', 'Kachua'), (@c, 'area', 'Mollahat'), (@c, 'area', 'Mongla'),
+(@c, 'area', 'Morrelganj'), (@c, 'area', 'Rampal'), (@c, 'area', 'Sarankhola');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Jhenaidah');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Harinakunda'), (@c, 'area', 'Jhenaidah Sadar'), (@c, 'area', 'Kaliganj'),
+(@c, 'area', 'Kotchandpur'), (@c, 'area', 'Maheshpur'), (@c, 'area', 'Shailkupa');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Magura');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Magura Sadar'), (@c, 'area', 'Mohammadpur (Magura)'), (@c, 'area', 'Shalikha'), (@c, 'area', 'Sreepur');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Narail');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Kalia'), (@c, 'area', 'Lohagara (Narail)'), (@c, 'area', 'Narail Sadar');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Chuadanga');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Alamdanga'), (@c, 'area', 'Chuadanga Sadar'), (@c, 'area', 'Damurhuda'), (@c, 'area', 'Jibannagar');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Meherpur');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Gangni'), (@c, 'area', 'Meherpur Sadar'), (@c, 'area', 'Mujibnagar');
+
+-- Barishal Division (6 Districts + City)
+INSERT INTO locations (parent_id, level, name) VALUES (1, 'division', 'Barishal Division');
+SET @d = LAST_INSERT_ID();
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Barishal City');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Alekkanda'), (@c, 'area', 'Banglabazar'), (@c, 'area', 'C&B Road'),
+(@c, 'area', 'Kawnia'), (@c, 'area', 'Nathullabad'), (@c, 'area', 'Rupatali'), (@c, 'area', 'Sadar Road');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Barishal District (Upazilas)');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Agailjhara'), (@c, 'area', 'Babuganj'), (@c, 'area', 'Bakerganj'),
+(@c, 'area', 'Banaripara'), (@c, 'area', 'Gournadi'), (@c, 'area', 'Hizla'),
+(@c, 'area', 'Mehendiganj'), (@c, 'area', 'Muladi'), (@c, 'area', 'Wazirpur');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Patuakhali');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Bauphal'), (@c, 'area', 'Dashmina'), (@c, 'area', 'Dumki'),
+(@c, 'area', 'Galachipa'), (@c, 'area', 'Kalapara (Kuakata)'), (@c, 'area', 'Mirzaganj'),
+(@c, 'area', 'Patuakhali Sadar'), (@c, 'area', 'Rangabali');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Bhola');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Bhola Sadar'), (@c, 'area', 'Borhanuddin'), (@c, 'area', 'Char Fasson'),
+(@c, 'area', 'Daulatkhan'), (@c, 'area', 'Lalmohan'), (@c, 'area', 'Manpura'), (@c, 'area', 'Tazumuddin');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Pirojpur');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Bhandaria'), (@c, 'area', 'Indurkani'), (@c, 'area', 'Kawkhali'),
+(@c, 'area', 'Mathbaria'), (@c, 'area', 'Nazirpur'), (@c, 'area', 'Nesarabad'), (@c, 'area', 'Pirojpur Sadar');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Barguna');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Amtali'), (@c, 'area', 'Bamna'), (@c, 'area', 'Barguna Sadar'),
+(@c, 'area', 'Betagi'), (@c, 'area', 'Patharghata'), (@c, 'area', 'Taltali');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Jhalokathi');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Jhalokathi Sadar'), (@c, 'area', 'Kathalia'), (@c, 'area', 'Nalchity'), (@c, 'area', 'Rajapur');
+
+-- Rangpur Division (8 Districts + City)
+INSERT INTO locations (parent_id, level, name) VALUES (1, 'division', 'Rangpur Division');
+SET @d = LAST_INSERT_ID();
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Rangpur City');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Carmichael Area'), (@c, 'area', 'Dhap'), (@c, 'area', 'Jahaj Company More'),
+(@c, 'area', 'Lalbagh (Rangpur)'), (@c, 'area', 'Modern More'), (@c, 'area', 'Shapla Chattar'), (@c, 'area', 'Tajhat');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Rangpur District (Upazilas)');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Badarganj'), (@c, 'area', 'Gangachhara'), (@c, 'area', 'Kaunia'),
+(@c, 'area', 'Mithapukur'), (@c, 'area', 'Pirgachha'), (@c, 'area', 'Pirganj'), (@c, 'area', 'Taraganj');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Dinajpur');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Birampur'), (@c, 'area', 'Birganj'), (@c, 'area', 'Bochaganj'),
+(@c, 'area', 'Chirirbandar'), (@c, 'area', 'Dinajpur Sadar'), (@c, 'area', 'Fulbari'),
+(@c, 'area', 'Ghoraghat'), (@c, 'area', 'Hakimpur (Hili)'), (@c, 'area', 'Parbatipur');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Nilphamari');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Dimla'), (@c, 'area', 'Domar'), (@c, 'area', 'Jaldhaka'),
+(@c, 'area', 'Kishoreganj (Nilphamari)'), (@c, 'area', 'Nilphamari Sadar'), (@c, 'area', 'Saidpur');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Kurigram');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Bhurungamari'), (@c, 'area', 'Char Rajibpur'), (@c, 'area', 'Chilmari'),
+(@c, 'area', 'Kurigram Sadar'), (@c, 'area', 'Nageshwari'), (@c, 'area', 'Phulbari'),
+(@c, 'area', 'Rajarhat'), (@c, 'area', 'Raomari'), (@c, 'area', 'Ulipur');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Gaibandha');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Fulchhari'), (@c, 'area', 'Gaibandha Sadar'), (@c, 'area', 'Gobindaganj'),
+(@c, 'area', 'Palashbari'), (@c, 'area', 'Sadullapur'), (@c, 'area', 'Saghata'), (@c, 'area', 'Sundarganj');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Lalmonirhat');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Aditmari'), (@c, 'area', 'Hatibandha'), (@c, 'area', 'Kaliganj (Lalmonirhat)'),
+(@c, 'area', 'Lalmonirhat Sadar'), (@c, 'area', 'Patgram');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Thakurgaon');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Baliadangi'), (@c, 'area', 'Haripur'), (@c, 'area', 'Pirganj (Thakurgaon)'),
+(@c, 'area', 'Ranisankail'), (@c, 'area', 'Thakurgaon Sadar');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Panchagarh');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Atwari'), (@c, 'area', 'Boda'), (@c, 'area', 'Debiganj'),
+(@c, 'area', 'Panchagarh Sadar'), (@c, 'area', 'Tetulia');
+
+-- Mymensingh Division (4 Districts + City)
+INSERT INTO locations (parent_id, level, name) VALUES (1, 'division', 'Mymensingh Division');
+SET @d = LAST_INSERT_ID();
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Mymensingh City');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'BAU Campus Area'), (@c, 'area', 'Charpara'), (@c, 'area', 'Ganginarpar'),
+(@c, 'area', 'Kewatkhali'), (@c, 'area', 'Maskanda'), (@c, 'area', 'Shambhuganj'), (@c, 'area', 'Town Hall');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Mymensingh District (Upazilas)');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Bhaluka'), (@c, 'area', 'Dhobaura'), (@c, 'area', 'Fulbaria'),
+(@c, 'area', 'Gaffargaon'), (@c, 'area', 'Gauripur'), (@c, 'area', 'Haluaghat'),
+(@c, 'area', 'Ishwarganj'), (@c, 'area', 'Muktagachha'), (@c, 'area', 'Nandail'),
+(@c, 'area', 'Phulpur'), (@c, 'area', 'Tarakanda'), (@c, 'area', 'Trishal');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Jamalpur');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Bakshiganj'), (@c, 'area', 'Dewanganj'), (@c, 'area', 'Islampur'),
+(@c, 'area', 'Jamalpur Sadar'), (@c, 'area', 'Madarganj'), (@c, 'area', 'Melandaha'), (@c, 'area', 'Sarishabari');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Netrokona');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Atpara'), (@c, 'area', 'Barhatta'), (@c, 'area', 'Durgapur (Netrokona)'),
+(@c, 'area', 'Kalmakanda'), (@c, 'area', 'Kendua'), (@c, 'area', 'Khaliajuri'),
+(@c, 'area', 'Madan'), (@c, 'area', 'Mohanganj'), (@c, 'area', 'Netrokona Sadar'), (@c, 'area', 'Purbadhala');
+
+INSERT INTO locations (parent_id, level, name) VALUES (@d, 'city', 'Sherpur');
+SET @c = LAST_INSERT_ID();
+INSERT INTO locations (parent_id, level, name) VALUES
+(@c, 'area', 'Jhenaigati'), (@c, 'area', 'Nakla'), (@c, 'area', 'Nalitabari'),
+(@c, 'area', 'Sherpur Sadar'), (@c, 'area', 'Sreebardi');
 
 -- ============================================================================
--- Seed Data: 6 Demo Listings (5 Active across Dhaka & Barcelona + 1 Grayed-Out)
+-- Seed Data: 6 Demo Listings across Bangladesh (5 Active + 1 Grayed-Out Archive)
 -- ============================================================================
 INSERT INTO listings (
     id, user_id, country_id, division_id, city_id, area_id,
@@ -266,12 +805,12 @@ INSERT INTO listings (
     'active', 7, NULL, NOW()
 ),
 (
-    5, 2, 15, 16, 17, 18,
-    '2-Bed Sunny Apartment in Eixample, Barcelona',
-    'flat', 1450, 2900, 2, 1, '2nd Floor',
-    'Carrer de Mallorca 214, Eixample',
-    '+34 612 345 678', '34612345678',
-    'Street balcony Se Alquila signboard spotted near metro. Monthly rent in EUR (1450).',
+    5, 2, 1, 11, 12, 13,
+    'Commercial Office Space on Agrabad Access Road, Chattogram',
+    'office', 32000, 64000, 2, 2, '2nd Floor',
+    'Commerce Tower Lane, Agrabad C/A',
+    '01811-778899', '01811778899',
+    'Glass-partitioned office suite spotted on ground-floor To-Let board near Agrabad Bank Zone.',
     'active', 5, NULL, NOW()
 ),
 (

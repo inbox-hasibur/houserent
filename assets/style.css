@@ -1,5 +1,5 @@
 /* ==========================================================================
-   HouseRent (houserent.app) — Microsoft 365 Light Fluent Minimal White Theme
+   HouseRent (houserent.app) - Microsoft 365 Light Fluent Minimal White Theme
    ========================================================================== */
 
 :root {
@@ -839,6 +839,45 @@ a:hover {
 
 .tips-list strong {
     color: var(--text-primary);
+}
+
+/* ---------- Sprint 5: Team-Up Requests & Inline Actions ---------- */
+.teamup-requests-list {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.teamup-request-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+}
+
+.teamup-form-box {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-hairline);
+}
+
+.btn-danger-ghost {
+    background-color: transparent;
+    color: #B91C1C;
+    border-color: #FECACA;
+}
+
+.btn-danger-ghost:hover {
+    background-color: #FEF2F2;
 }
 
 /* ---------- Footer ---------- */

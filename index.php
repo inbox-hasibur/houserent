@@ -1,8 +1,8 @@
 <?php
 /**
- * HouseRent — Home & Map-Free Two-Column Cascading Search
+ * HouseRent - Home & Map-Free Two-Column Cascading Search
  *
- * Implements Idealista-inspired left filter sidebar (Country -> Division -> City -> Area)
+ * Implements Idealista-inspired left filter sidebar (Country -> Division -> District/City -> Area)
  * and right horizontal property feed supporting active & grayed-out archived listings.
  */
 
@@ -10,12 +10,11 @@ require_once __DIR__ . '/core/db.php';
 require_once __DIR__ . '/core/functions.php';
 
 /**
- * Formats rent cleanly with local currency symbol (EUR for Spain, BDT otherwise).
+ * Formats rent in Bangladeshi Taka.
  */
-function format_listing_rent(int $amount, string $countryName): string
+function format_listing_rent(int $amount): string
 {
-    $symbol = ($countryName === 'Spain') ? '€' : '৳';
-    return $symbol . number_format($amount);
+    return '৳' . number_format($amount);
 }
 
 /**
@@ -68,6 +67,9 @@ $sort         = in_array($rawSort, ['recent', 'rent_asc', 'rent_desc'], true) ? 
 
 // Load cascading location options so browser refresh preserves full hierarchy
 $countries = $pdo->query("SELECT id, name FROM locations WHERE parent_id IS NULL AND level = 'country' ORDER BY name ASC")->fetchAll();
+if ($countryId === 0 && count($countries) === 1) {
+    $countryId = (int) $countries[0]['id'];
+}
 
 $divisions = [];
 if ($countryId > 0) {
@@ -265,7 +267,7 @@ render_header('Browse Rentals');
                 </div>
 
                 <div class="form-group">
-                    <label class="label" for="division_id">Division / State</label>
+                    <label class="label" for="division_id">Division</label>
                     <select class="select" id="division_id" name="division_id" data-location-level="division" data-placeholder="All Divisions"<?= $countryId === 0 ? ' disabled' : '' ?>>
                         <option value="">All Divisions</option>
                         <?php foreach ($divisions as $item): ?>
@@ -277,9 +279,9 @@ render_header('Browse Rentals');
                 </div>
 
                 <div class="form-group">
-                    <label class="label" for="city_id">City / District</label>
-                    <select class="select" id="city_id" name="city_id" data-location-level="city" data-placeholder="All Cities"<?= $divisionId === 0 ? ' disabled' : '' ?>>
-                        <option value="">All Cities</option>
+                    <label class="label" for="city_id">District / City</label>
+                    <select class="select" id="city_id" name="city_id" data-location-level="city" data-placeholder="All Districts / Cities"<?= $divisionId === 0 ? ' disabled' : '' ?>>
+                        <option value="">All Districts / Cities</option>
                         <?php foreach ($cities as $item): ?>
                             <option value="<?= (int) $item['id'] ?>"<?= $cityId === (int) $item['id'] ? ' selected' : '' ?>>
                                 <?= e($item['name']) ?>
@@ -289,9 +291,9 @@ render_header('Browse Rentals');
                 </div>
 
                 <div class="form-group">
-                    <label class="label" for="area_id">Area / Thana</label>
-                    <select class="select" id="area_id" name="area_id" data-location-level="area" data-placeholder="All Areas"<?= $cityId === 0 ? ' disabled' : '' ?>>
-                        <option value="">All Areas</option>
+                    <label class="label" for="area_id">Area / Upazila / Thana</label>
+                    <select class="select" id="area_id" name="area_id" data-location-level="area" data-placeholder="All Areas / Upazilas"<?= $cityId === 0 ? ' disabled' : '' ?>>
+                        <option value="">All Areas / Upazilas</option>
                         <?php foreach ($areas as $item): ?>
                             <option value="<?= (int) $item['id'] ?>"<?= $areaId === (int) $item['id'] ? ' selected' : '' ?>>
                                 <?= e($item['name']) ?>
@@ -410,9 +412,9 @@ render_header('Browse Rentals');
                             <div class="listing-badges">
                                 <span class="pill <?= e($catClass) ?>"><?= e(category_label((string) $item['category'])) ?></span>
                                 <?php if ($isGrayed): ?>
-                                    <span class="pill pill-grayed">Marked rented <?= e(time_ago($item['marked_rented_at'] ?: $item['last_seen_at'])) ?></span>
+                                    <span class="pill pill-grayed" data-status-pill>Marked rented <?= e(time_ago($item['marked_rented_at'] ?: $item['last_seen_at'])) ?></span>
                                 <?php else: ?>
-                                    <span class="pill pill-active">Active</span>
+                                    <span class="pill pill-active" data-status-pill>Active</span>
                                 <?php endif; ?>
                                 <?php if ((int) $item['team_up_count'] > 0): ?>
                                     <span class="pill pill-sublet">Open Team-Up (<?= (int) $item['team_up_count'] ?>)</span>
@@ -424,7 +426,7 @@ render_header('Browse Rentals');
                             </a>
 
                             <div class="listing-price">
-                                <?= e(format_listing_rent((int) $item['monthly_rent'], (string) $item['country_name'])) ?>
+                                <?= e(format_listing_rent((int) $item['monthly_rent'])) ?>
                                 <span>/ month</span>
                             </div>
 
@@ -433,7 +435,7 @@ render_header('Browse Rentals');
                             <?php endif; ?>
 
                             <div class="listing-location">
-                                <?= e($item['area_name'] . ', ' . $item['city_name'] . ' — ' . $item['address_line']) ?>
+                                <?= e($item['area_name'] . ', ' . $item['city_name'] . ' - ' . $item['address_line']) ?>
                             </div>
                         </div>
 
@@ -448,6 +450,18 @@ render_header('Browse Rentals');
                                 View Phone
                             </button>
                             <a href="details.php?id=<?= (int) $item['id'] ?>" class="btn btn-secondary btn-sm">View Details</a>
+                            <?php if (is_logged_in() && !$isGrayed): ?>
+                                <button
+                                    type="button"
+                                    class="btn btn-danger-ghost btn-sm"
+                                    data-mark-rented-card
+                                    data-listing-id="<?= (int) $item['id'] ?>"
+                                    data-csrf="<?= e(csrf_token()) ?>"
+                                    data-ajax-url="core/ajax.php"
+                                >
+                                    Mark Rented
+                                </button>
+                            <?php endif; ?>
                         </div>
                     </div>
                 </article>

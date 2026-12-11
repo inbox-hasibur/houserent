@@ -1,6 +1,6 @@
 <?php
 /**
- * HouseRent — To-Let Signboard OCR Extractor & Regex Parser
+ * HouseRent - To-Let Signboard OCR Extractor & Regex Parser
  *
  * Reads text from uploaded To-Let signboard photos using optional local Tesseract
  * or free-tier OCR.space cURL API (configured via core/local_config.php or .env),

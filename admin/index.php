@@ -1,6 +1,6 @@
 <?php
 /**
- * HouseRent Admin — Moderation Queue & Payout Dashboard
+ * HouseRent Admin - Moderation Queue & Payout Dashboard
  *
  * Purpose:
  *   Allows System Administrators to verify or reject flagged To-Let signboards,
@@ -17,13 +17,13 @@ require_once __DIR__ . '/../core/functions.php';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Moderation — HouseRent</title>
+    <title>Admin Moderation - HouseRent</title>
     <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
     <main class="container">
-        <h1>Admin Dashboard — Moderation &amp; Payouts</h1>
-        <p>Placeholder page — signboard moderation queue and payout approvals will be implemented in Sprint 6.</p>
+        <h1>Admin Dashboard - Moderation &amp; Payouts</h1>
+        <p>Placeholder page: signboard moderation queue and payout approvals will be implemented in Sprint 6.</p>
         <p><a href="locations.php">Manage Locations</a> | <a href="../index.php">View Public Site</a></p>
     </main>
 

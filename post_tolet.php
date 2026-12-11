@@ -1,6 +1,6 @@
 <?php
 /**
- * HouseRent — Crowdsourced To-Let Signboard Upload & OCR Auto-Fill
+ * HouseRent - Crowdsourced To-Let Signboard Upload & OCR Auto-Fill
  *
  * Allows signed-in hunters and contributors to upload a street To-Let signboard photo,
  * scan phone & rent clues via core/ajax.php?action=ocr_scan, attach optional
@@ -243,6 +243,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
 
 // Pre-load cascading dropdown choices so POST validation errors preserve selections
 $countries = $pdo->query("SELECT id, name FROM locations WHERE parent_id IS NULL AND level = 'country' ORDER BY name ASC")->fetchAll();
+if ($form['country_id'] === 0 && count($countries) === 1) {
+    $form['country_id'] = (int) $countries[0]['id'];
+}
 
 $divisions = [];
 if ($form['country_id'] > 0) {
@@ -352,7 +355,7 @@ render_header('Post To-Let Signboard');
                 </div>
 
                 <div class="form-group">
-                    <label class="label" for="post_division_id">Division / State</label>
+                    <label class="label" for="post_division_id">Division</label>
                     <select class="select" id="post_division_id" name="division_id" data-location-level="division" data-placeholder="Select Division"<?= $form['country_id'] === 0 ? ' disabled' : '' ?> required>
                         <option value="">Select Division</option>
                         <?php foreach ($divisions as $item): ?>
@@ -364,9 +367,9 @@ render_header('Post To-Let Signboard');
                 </div>
 
                 <div class="form-group">
-                    <label class="label" for="post_city_id">City / District</label>
-                    <select class="select" id="post_city_id" name="city_id" data-location-level="city" data-placeholder="Select City"<?= $form['division_id'] === 0 ? ' disabled' : '' ?> required>
-                        <option value="">Select City</option>
+                    <label class="label" for="post_city_id">District / City</label>
+                    <select class="select" id="post_city_id" name="city_id" data-location-level="city" data-placeholder="Select District / City"<?= $form['division_id'] === 0 ? ' disabled' : '' ?> required>
+                        <option value="">Select District / City</option>
                         <?php foreach ($cities as $item): ?>
                             <option value="<?= (int) $item['id'] ?>"<?= $form['city_id'] === (int) $item['id'] ? ' selected' : '' ?>>
                                 <?= e($item['name']) ?>
@@ -376,9 +379,9 @@ render_header('Post To-Let Signboard');
                 </div>
 
                 <div class="form-group">
-                    <label class="label" for="post_area_id">Area / Thana</label>
-                    <select class="select" id="post_area_id" name="area_id" data-location-level="area" data-placeholder="Select Area"<?= $form['city_id'] === 0 ? ' disabled' : '' ?> required>
-                        <option value="">Select Area</option>
+                    <label class="label" for="post_area_id">Area / Upazila / Thana</label>
+                    <select class="select" id="post_area_id" name="area_id" data-location-level="area" data-placeholder="Select Area / Upazila"<?= $form['city_id'] === 0 ? ' disabled' : '' ?> required>
+                        <option value="">Select Area / Upazila</option>
                         <?php foreach ($areas as $item): ?>
                             <option value="<?= (int) $item['id'] ?>"<?= $form['area_id'] === (int) $item['id'] ? ' selected' : '' ?>>
                                 <?= e($item['name']) ?>

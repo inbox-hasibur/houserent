@@ -1,6 +1,6 @@
 <?php
 /**
- * HouseRent — User Registration Page
+ * HouseRent - User Registration Page
  *
  * Registers new House Hunters and Contributors/Scouts with Bcrypt password
  * hashing, CSRF protection, and strict PDO prepared statements.

@@ -1,6 +1,6 @@
 <?php
 /**
- * HouseRent — Shared Helpers, Security Guards & Light Fluent Layout
+ * HouseRent - Shared Helpers, Security Guards & Light Fluent Layout
  *
  * Centralizes HTML escaping, CSRF tokens, flash messages, session/RBAC auth,
  * phone normalization, category labels, relative timestamps, and page chrome.
@@ -216,7 +216,7 @@ function render_header(string $title, bool $isAdmin = false): void
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= e($title) ?> — HouseRent</title>
+    <title><?= e($title) ?> - HouseRent</title>
     <link rel="stylesheet" href="<?= e($prefix) ?>assets/style.css">
 </head>
 <body>
@@ -275,7 +275,7 @@ function render_footer(bool $isAdmin = false): void
 
     <footer class="site-footer">
         <div class="container footer-inner">
-            <span>HouseRent (<code>houserent.app</code>) — Crowdsourced To-Let Directory</span>
+            <span>HouseRent (<code>houserent.app</code>) - Crowdsourced To-Let Directory</span>
             <span>Map-Free Cascading Search &bull; Archive &bull; Sublets</span>
         </div>
     </footer>

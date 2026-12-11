@@ -1,5 +1,5 @@
 /**
- * HouseRent (houserent.app) — Client-Side Interactions (Vanilla JS)
+ * HouseRent (houserent.app) - Client-Side Interactions (Vanilla JS)
  *
  * Handles:
  *   1. Cascading location dropdowns ([data-location-chain]) via core/ajax.php
@@ -7,6 +7,7 @@
  *   3. Mobile filter drawer toggle ([data-filter-toggle])
  *   4. Details photo gallery thumbnail switcher ([data-gallery-thumb])
  *   5. Live signboard photo preview & OCR auto-fill ([data-signboard-input], [data-ocr-scan-btn])
+ *   6. Mark Rented, Report Vacant Again & Co-Tenant Team-Up AJAX actions
  */
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -15,6 +16,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initMobileFilterToggle();
     initGalleryThumbnails();
     initSignboardUploadAndOcr();
+    initStatusReportActions();
+    initTeamUpActions();
 });
 
 /**
@@ -34,7 +37,6 @@ function initCascadingLocations() {
             }
 
             selectEl.addEventListener('change', async () => {
-                // Reset all downstream dropdowns when a parent changes.
                 for (let i = index + 1; i < selects.length; i++) {
                     const child = selects[i];
                     if (child) {
@@ -227,7 +229,7 @@ function initSignboardUploadAndOcr() {
         }
 
         if (file.size > 5 * 1024 * 1024) {
-            setOcrStatus(statusBox, 'error', 'Image exceeds 5 MB limit. Please select a smaller photo.');
+            setInlineStatus(statusBox, 'error', 'Image exceeds 5 MB limit. Please select a smaller photo.');
             fileInput.value = '';
             if (previewBox) {
                 previewBox.hidden = true;
@@ -247,7 +249,7 @@ function initSignboardUploadAndOcr() {
         if (scanBtn) {
             scanBtn.disabled = false;
         }
-        setOcrStatus(statusBox, 'info', 'Photo ready. Click "Scan Phone from Signboard" or enter details manually.');
+        setInlineStatus(statusBox, 'info', 'Photo ready. Click "Scan Phone from Signboard" or enter details manually.');
     });
 
     if (!scanBtn) {
@@ -257,7 +259,7 @@ function initSignboardUploadAndOcr() {
     scanBtn.addEventListener('click', async () => {
         const file = fileInput.files && fileInput.files[0];
         if (!file) {
-            setOcrStatus(statusBox, 'warning', 'Choose a signboard photo first.');
+            setInlineStatus(statusBox, 'warning', 'Choose a signboard photo first.');
             return;
         }
 
@@ -267,7 +269,7 @@ function initSignboardUploadAndOcr() {
 
         scanBtn.disabled = true;
         scanBtn.textContent = 'Scanning signboard...';
-        setOcrStatus(statusBox, 'info', 'Scanning image for phone number and rent clues...');
+        setInlineStatus(statusBox, 'info', 'Scanning image for phone number and rent clues...');
 
         try {
             const formData = new FormData();
@@ -293,9 +295,9 @@ function initSignboardUploadAndOcr() {
             }
 
             const type = data.phone ? 'success' : 'warning';
-            setOcrStatus(statusBox, type, data.message || 'Scan completed.');
+            setInlineStatus(statusBox, type, data.message || 'Scan completed.');
         } catch (err) {
-            setOcrStatus(statusBox, 'warning', (err && err.message) ? err.message : 'OCR unavailable. Please enter phone manually.');
+            setInlineStatus(statusBox, 'warning', (err && err.message) ? err.message : 'OCR unavailable. Please enter phone manually.');
         } finally {
             scanBtn.disabled = false;
             scanBtn.textContent = originalText;
@@ -310,9 +312,188 @@ function initSignboardUploadAndOcr() {
 }
 
 /**
- * Updates the OCR status alert banner safely using textContent.
+ * Handles "Mark as Rented" (index.php & details.php) and "Report Vacant Again" (details.php).
  */
-function setOcrStatus(statusBox, type, message) {
+function initStatusReportActions() {
+    // Quick Mark Rented button on index.php cards (updates card in place)
+    document.addEventListener('click', async (event) => {
+        const btn = event.target.closest('[data-mark-rented-card]');
+        if (!btn || btn.disabled) {
+            return;
+        }
+
+        if (!window.confirm('Mark this listing as rented and move it to the grayed-out archive?')) {
+            return;
+        }
+
+        const ajaxUrl      = btn.dataset.ajaxUrl || 'core/ajax.php';
+        const originalText = btn.textContent;
+        btn.disabled       = true;
+        btn.textContent    = 'Updating...';
+
+        try {
+            const data = await postAjaxForm(ajaxUrl, {
+                action: 'mark_rented',
+                listing_id: btn.dataset.listingId || '',
+                csrf_token: btn.dataset.csrf || '',
+                note: 'Reported rented from browse feed',
+            });
+
+            const card = btn.closest('.listing-card');
+            if (card) {
+                card.classList.add('is-grayed');
+                const statusPill = card.querySelector('[data-status-pill]');
+                if (statusPill) {
+                    statusPill.className = 'pill pill-grayed';
+                    statusPill.textContent = data.badge_text || 'Marked rented Just now';
+                }
+            }
+            btn.remove();
+        } catch (err) {
+            btn.disabled = false;
+            btn.textContent = originalText;
+            window.alert((err && err.message) ? err.message : 'Could not update listing status.');
+        }
+    });
+
+    // Status Report forms on details.php ([data-status-form])
+    document.addEventListener('submit', async (event) => {
+        const form = event.target.closest('[data-status-form]');
+        if (!form) {
+            return;
+        }
+        event.preventDefault();
+
+        const ajaxUrl   = form.dataset.ajaxUrl || 'core/ajax.php';
+        const statusBox = form.querySelector('[data-form-status]');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const origText  = submitBtn ? submitBtn.textContent : '';
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Submitting...';
+        }
+
+        try {
+            const formData = new FormData(form);
+            const params   = new URLSearchParams(formData);
+            const data     = await postAjaxForm(ajaxUrl, params);
+
+            setInlineStatus(statusBox, 'success', data.message || 'Submitted.');
+            if (formData.get('action') === 'mark_rented') {
+                window.setTimeout(() => window.location.reload(), 650);
+            } else if (submitBtn) {
+                submitBtn.textContent = 'Reported';
+            }
+        } catch (err) {
+            setInlineStatus(statusBox, 'error', (err && err.message) ? err.message : 'Action failed.');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = origText;
+            }
+        }
+    });
+}
+
+/**
+ * Handles Co-Tenant Team-Up create, join request, and accept/decline actions on details.php.
+ */
+function initTeamUpActions() {
+    // Create Team-Up or Join Team-Up form submission
+    document.addEventListener('submit', async (event) => {
+        const form = event.target.closest('[data-teamup-form]');
+        if (!form) {
+            return;
+        }
+        event.preventDefault();
+
+        const ajaxUrl   = form.dataset.ajaxUrl || 'core/ajax.php';
+        const statusBox = form.querySelector('[data-form-status]');
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const origText  = submitBtn ? submitBtn.textContent : '';
+
+        if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Saving...';
+        }
+
+        try {
+            const params = new URLSearchParams(new FormData(form));
+            const data   = await postAjaxForm(ajaxUrl, params);
+
+            setInlineStatus(statusBox, 'success', data.message || 'Saved.');
+            window.setTimeout(() => window.location.reload(), 600);
+        } catch (err) {
+            setInlineStatus(statusBox, 'error', (err && err.message) ? err.message : 'Could not complete request.');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = origText;
+            }
+        }
+    });
+
+    // Accept / Decline Team-Up join request buttons
+    document.addEventListener('click', async (event) => {
+        const btn = event.target.closest('[data-teamup-respond]');
+        if (!btn || btn.disabled) {
+            return;
+        }
+
+        const ajaxUrl   = btn.dataset.ajaxUrl || 'core/ajax.php';
+        const requestId = btn.dataset.requestId || '';
+        const decision  = btn.dataset.decision || '';
+        const csrfToken = btn.dataset.csrf || '';
+        const statusBox = document.querySelector('[data-teamup-global-status]');
+
+        btn.disabled = true;
+
+        try {
+            const data = await postAjaxForm(ajaxUrl, {
+                action: 'teamup_respond',
+                request_id: requestId,
+                decision: decision,
+                csrf_token: csrfToken,
+            });
+
+            if (statusBox) {
+                setInlineStatus(statusBox, 'success', data.message || 'Request updated.');
+            }
+            window.setTimeout(() => window.location.reload(), 500);
+        } catch (err) {
+            btn.disabled = false;
+            if (statusBox) {
+                setInlineStatus(statusBox, 'error', (err && err.message) ? err.message : 'Could not update request.');
+            }
+        }
+    });
+}
+
+/**
+ * Sends a URL-encoded POST request to core/ajax.php and throws on JSON error responses.
+ */
+async function postAjaxForm(ajaxUrl, payload) {
+    const body = payload instanceof URLSearchParams ? payload : new URLSearchParams(payload);
+    const res  = await fetch(ajaxUrl, {
+        method: 'POST',
+        headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+        },
+        body: body.toString(),
+    });
+
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+        throw new Error((data && data.error) ? data.error : 'Request failed.');
+    }
+
+    return data;
+}
+
+/**
+ * Updates an inline alert banner safely using textContent.
+ */
+function setInlineStatus(statusBox, type, message) {
     if (!statusBox) {
         return;
     }

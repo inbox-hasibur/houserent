@@ -1,7 +1,7 @@
 #!/usr/bin/env php
 <?php
 /**
- * HouseRent — One-Command Localhost Launcher (`php start`)
+ * HouseRent - One-Command Localhost Launcher (`php start`)
  *
  * Usage:
  *   php start

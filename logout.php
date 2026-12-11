@@ -1,6 +1,6 @@
 <?php
 /**
- * HouseRent — User Logout Handler
+ * HouseRent - User Logout Handler
  *
  * Clears session data and cookie safely, then redirects back to index.php.
  */

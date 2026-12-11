@@ -1,6 +1,6 @@
 <?php
 /**
- * HouseRent — User Login Page
+ * HouseRent - User Login Page
  *
  * Authenticates House Hunters, Contributors/Scouts, and Administrators using
  * email or phone number with password_verify() and PHP session regeneration.
